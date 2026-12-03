@@ -11,6 +11,12 @@ enum class AppPalette(
     val subtitle: String,
     val previewHex: Long
 ) {
+    DYNAMIC_MATERIAL_YOU(
+        id = "dynamic_you",
+        displayName = "Material You",
+        subtitle = "Android 12+ Wallpaper",
+        previewHex = 0xFF5F6368
+    ),
     GOOGLE_RAINBOW(
         id = "google_rainbow",
         displayName = "Google Rainbow",
@@ -40,36 +46,31 @@ enum class AppPalette(
         displayName = "Royal Amethyst",
         subtitle = "Deep Vivid Violet",
         previewHex = 0xFF7C4DFF
-    ),
-    DYNAMIC_MATERIAL_YOU(
-        id = "dynamic_you",
-        displayName = "Material You",
-        subtitle = "Android 12+ Wallpaper",
-        previewHex = 0xFF5F6368
     );
 
     companion object {
         fun fromId(id: String?): AppPalette {
-            return entries.firstOrNull { it.id == id } ?: GOOGLE_RAINBOW
+            return entries.firstOrNull { it.id == id } ?: DYNAMIC_MATERIAL_YOU
         }
     }
 }
 
 enum class ThemeMode(val id: String, val label: String) {
+    SYSTEM("system", "System"),
     LIGHT("light", "Light"),
     DARK("dark", "Dark"),
-    SYSTEM("system", "System");
+    PURE_BLACK("pure_black", "Black");
 
     companion object {
         fun fromId(id: String?): ThemeMode {
-            return entries.firstOrNull { it.id == id } ?: LIGHT
+            return entries.firstOrNull { it.id == id } ?: SYSTEM
         }
     }
 }
 
 data class ThemeSettings(
-    val palette: AppPalette = AppPalette.GOOGLE_RAINBOW,
-    val themeMode: ThemeMode = ThemeMode.LIGHT
+    val palette: AppPalette = AppPalette.DYNAMIC_MATERIAL_YOU,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM
 )
 
 class ThemePreferencesRepository private constructor(context: Context) {
@@ -80,8 +81,8 @@ class ThemePreferencesRepository private constructor(context: Context) {
     val settings: StateFlow<ThemeSettings> = _settings.asStateFlow()
 
     private fun readSettings(): ThemeSettings {
-        val palette = AppPalette.fromId(prefs.getString(KEY_PALETTE, AppPalette.GOOGLE_RAINBOW.id))
-        val mode = ThemeMode.fromId(prefs.getString(KEY_THEME_MODE, ThemeMode.LIGHT.id))
+        val palette = AppPalette.fromId(prefs.getString(KEY_PALETTE, AppPalette.DYNAMIC_MATERIAL_YOU.id))
+        val mode = ThemeMode.fromId(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id))
         return ThemeSettings(palette = palette, themeMode = mode)
     }
 
