@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.Flow
         Index(value = ["timestamp"]),
         Index(value = ["packageName"]),
         Index(value = ["isDeleted"]),
-        Index(value = ["notificationKey"])
+        Index(value = ["notificationKey"]),
+        Index(value = ["minuteBucket"]),
+        Index(value = ["imagePath"])
     ]
 )
 data class NotificationRecord(
@@ -29,12 +31,16 @@ data class NotificationRecord(
     val packageName: String,
     val appName: String,
     val title: String,
+    val sender: String = "",
     val content: String,
     val fullText: String,
     val conversationTitle: String = "",
     val subText: String = "",
     val category: String = "",
     val timestamp: Long,
+    val minuteBucket: Long = timestamp / 60_000L,
+    val sessionEpoch: Int = 0,
+    val imagePath: String? = null,
     val isChatApp: Boolean = false,
     val isDeleted: Boolean = false,
     val wasRevokedByApp: Boolean = false,
@@ -46,6 +52,7 @@ data class AppNotificationSummary(
     val appName: String,
     val totalCount: Int,
     val deletedCount: Int,
+    val photoCount: Int,
     val latestTimestamp: Long
 )
 
@@ -55,13 +62,33 @@ interface NotificationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(record: NotificationRecord): Long
 
-    @Query("SELECT * FROM notifications ORDER BY timestamp DESC LIMIT 1000")
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(records: List<NotificationRecord>): List<Long>
+
+    @Query("SELECT * FROM notifications ORDER BY timestamp DESC, id DESC LIMIT 1500")
     fun observeAll(): Flow<List<NotificationRecord>>
 
-    @Query("SELECT * FROM notifications WHERE isDeleted = 1 OR wasRevokedByApp = 1 ORDER BY COALESCE(deletedAt, timestamp) DESC LIMIT 500")
+    @Query(
+        """
+        SELECT * FROM notifications
+        WHERE isDeleted = 1 OR wasRevokedByApp = 1
+        ORDER BY COALESCE(deletedAt, timestamp) DESC, id DESC
+        LIMIT 600
+        """
+    )
     fun observeDeleted(): Flow<List<NotificationRecord>>
 
-    @Query("SELECT * FROM notifications WHERE packageName = :packageName ORDER BY timestamp DESC LIMIT 500")
+    @Query(
+        """
+        SELECT * FROM notifications
+        WHERE imagePath IS NOT NULL AND imagePath != ''
+        ORDER BY timestamp DESC, id DESC
+        LIMIT 600
+        """
+    )
+    fun observePhotos(): Flow<List<NotificationRecord>>
+
+    @Query("SELECT * FROM notifications WHERE packageName = :packageName ORDER BY timestamp DESC, id DESC LIMIT 600")
     fun observeByPackage(packageName: String): Flow<List<NotificationRecord>>
 
     @Query(
@@ -70,6 +97,7 @@ interface NotificationDao {
                appName,
                COUNT(*) AS totalCount,
                SUM(CASE WHEN isDeleted = 1 OR wasRevokedByApp = 1 THEN 1 ELSE 0 END) AS deletedCount,
+               SUM(CASE WHEN imagePath IS NOT NULL AND imagePath != '' THEN 1 ELSE 0 END) AS photoCount,
                MAX(timestamp) AS latestTimestamp
         FROM notifications
         GROUP BY packageName
@@ -84,11 +112,15 @@ interface NotificationDao {
     @Query("SELECT COUNT(*) FROM notifications WHERE isDeleted = 1 OR wasRevokedByApp = 1")
     fun observeDeletedCount(): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM notifications WHERE imagePath IS NOT NULL AND imagePath != ''")
+    fun observePhotoCount(): Flow<Int>
+
     @Query(
         """
         SELECT COUNT(*) FROM notifications
         WHERE packageName = :packageName
           AND title = :title
+          AND sender = :sender
           AND fullText = :fullText
           AND timestamp >= :sinceTimestamp
         """
@@ -96,8 +128,27 @@ interface NotificationDao {
     suspend fun countRecentDuplicate(
         packageName: String,
         title: String,
+        sender: String,
         fullText: String,
         sinceTimestamp: Long
+    ): Int
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM notifications
+        WHERE packageName = :packageName
+          AND title = :title
+          AND sender = :sender
+          AND fullText = :fullText
+          AND ABS(timestamp - :exactTimestamp) <= 2000
+        """
+    )
+    suspend fun countExactMessageDuplicate(
+        packageName: String,
+        title: String,
+        sender: String,
+        fullText: String,
+        exactTimestamp: Long
     ): Int
 
     @Query(
@@ -107,9 +158,9 @@ interface NotificationDao {
         WHERE id = (
             SELECT id FROM notifications
             WHERE packageName = :packageName
-              AND (:title = '' OR title = :title OR conversationTitle = :title)
+              AND (:title = '' OR title = :title OR conversationTitle = :title OR sender = :title)
               AND isDeleted = 0
-            ORDER BY timestamp DESC
+            ORDER BY timestamp DESC, id DESC
             LIMIT 1
         )
         """
@@ -131,8 +182,23 @@ interface NotificationDao {
     )
     suspend fun markKeyAsRevoked(notificationKey: String, revokedAt: Long): Int
 
+    @Query("SELECT imagePath FROM notifications WHERE id = :id AND imagePath IS NOT NULL")
+    suspend fun getImagePathById(id: Long): String?
+
+    @Query("SELECT imagePath FROM notifications WHERE id IN (:ids) AND imagePath IS NOT NULL")
+    suspend fun getImagePathsByIds(ids: List<Long>): List<String>
+
+    @Query("SELECT imagePath FROM notifications WHERE packageName = :packageName AND imagePath IS NOT NULL")
+    suspend fun getImagePathsByPackage(packageName: String): List<String>
+
+    @Query("SELECT imagePath FROM notifications WHERE imagePath IS NOT NULL")
+    suspend fun getAllImagePaths(): List<String>
+
     @Query("DELETE FROM notifications WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM notifications WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<Long>)
 
     @Query("DELETE FROM notifications WHERE packageName = :packageName")
     suspend fun deleteByPackage(packageName: String)
@@ -143,7 +209,7 @@ interface NotificationDao {
 
 @Database(
     entities = [NotificationRecord::class],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 abstract class NotificationDatabase : RoomDatabase() {

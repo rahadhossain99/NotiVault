@@ -62,11 +62,11 @@ jobs:
           for apk in app/build/outputs/apk/release/*.apk; do
             base=$(basename "$apk")
             if echo "$base" | grep -q "arm64-v8a"; then
-              cp "$apk" "release-apks/NotiVault-v1.0.0-arm64-v8a.apk"
+              cp "$apk" "release-apks/NotiVault-v3.0.0-arm64-v8a.apk"
             elif echo "$base" | grep -q "universal"; then
-              cp "$apk" "release-apks/NotiVault-v1.0.0-universal.apk"
+              cp "$apk" "release-apks/NotiVault-v3.0.0-universal.apk"
             else
-              cp "$apk" "release-apks/NotiVault-v1.0.0-${base}"
+              cp "$apk" "release-apks/NotiVault-v3.0.0-${base}"
             fi
           done
           ls -lh release-apks/
@@ -74,19 +74,26 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: NotiVault-Release-APKs
+          name: NotiVault-v3.0.0-Release-APKs
           path: release-apks/*.apk
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "NotiVault v1.0.0 (Rahat Hossain)"
+          tag_name: v3.0.0
+          name: "NotiVault v3.0.0 — Material 3 Expressive Rainbow Edition (Rahat Hossain)"
           body: |
-            ### NotiVault — Notification Recorder & Deleted Message Saver
-            Built with Kotlin, Jetpack Compose & Google Material Design 3 by **Rahat Hossain (রাহাত হোসেন)**.
-            - **Recommended APK (Smallest Size):** `NotiVault-v1.0.0-arm64-v8a.apk`
-            - **Universal APK (All Phones):** `NotiVault-v1.0.0-universal.apk`
+            ### NotiVault v3.0.0 — Material 3 Expressive Rainbow Edition
+            Built with Kotlin, Jetpack Compose, Material 3 & Room by **রাহাত হোসেন (Rahat Hossain)** (`https://github.com/rahadhossain99`).
+
+            - **Material 3 Expressive Rainbow UI + 6-Palette Studio** (Google Rainbow, Neon Emerald-Teal, Pixel Blue, Sunset Coral, Royal Amethyst, Dynamic Material You + Light/Dark/System)
+            - **Expressive Tactile Spring Physics** (bouncy buttons, shape morphing, haptic feedback, floating pill nav bar, swipe-to-copy & swipe-to-delete with Undo)
+            - **Smart Per-Minute & Post-Dismissal Message Grouping** (no repeated stacked chat messages)
+            - **Deleted Message Recovery (EN & BN)** for WhatsApp, IMO, Messenger, Telegram & Instagram
+            - **Notification Photo Capture + Full-Screen Zoomable Viewer** with Save to Gallery & Share
+
+            - **Recommended APK (Smallest Size):** `NotiVault-v3.0.0-arm64-v8a.apk`
+            - **Universal APK (All Phones):** `NotiVault-v3.0.0-universal.apk`
           make_latest: true
           files: release-apks/*.apk
         env:
