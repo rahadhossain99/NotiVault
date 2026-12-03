@@ -1,0 +1,2 @@
+-keep class com.rahathossain.notivault.data.** { *; }
+-dontwarn org.jetbrains.annotations.**

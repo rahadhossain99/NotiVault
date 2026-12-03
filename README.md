@@ -1,2 +1,12 @@
-# NotiVault
-NotiVault — Android Notification Recorder &amp; Deleted Message Saver (Material Design 3) by Rahat Hossain
+# NotiVault — Notification Recorder & Deleted Message Saver
+
+একটি আধুনিক, হালকা ও ১০০% অফলাইন অ্যান্ড্রয়েড নোটিফিকেশন রেকর্ডার এবং ডিলিট হওয়া মেসেজ রিকভারি অ্যাপ — তৈরি করেছেন **রাহাত হোসেন (Rahat Hossain)**।
+
+## মূল ফিচারসমূহ
+- **অটোমেটিক নোটিফিকেশন রেকর্ডিং:** ফোনের সব অ্যাপের প্রতিটি নোটিফিকেশন বিস্তারিত তথ্যসহ স্বয়ংক্রিয়ভাবে সেভ হয়ে থাকে।
+- **ডিলিট হওয়া মেসেজ সংরক্ষণ (WhatsApp, IMO, Messenger, Telegram):** কেউ মেসেজ পাঠিয়ে ডিলিট বা আনসেন্ড করে দিলেও মূল মেসেজটি **Deleted** ট্যাবে লাল ব্যাজসহ সংরক্ষিত থাকে।
+- **Google Material Design 3 (Pure White UI):** একদম পরিষ্কার সাদা থিম, দ্রুত সার্চ, অ্যাপ ফিল্টার চিপ, তারিখ অনুযায়ী গ্রুপিং, কপি ও শেয়ার সুবিধা।
+- **১০০% প্রাইভেট ও অফলাইন:** কোনো ইন্টারনেট বা ক্লাউড ছাড়া সব ডেটা শুধুমাত্র আপনার ফোনেই (Room SQLite) সুরক্ষিত থাকে।
+
+## APK ডাউনলোড
+সর্বশেষ সাইন করা Release APK ডাউনলোড করতে [Releases](https://github.com/rahadhossain99/NotiVault/releases) পেজে যান এবং `NotiVault-v1.0.0-arm64-v8a.apk` ইনস্টল করুন।
