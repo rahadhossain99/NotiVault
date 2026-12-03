@@ -475,52 +475,53 @@ fun NotiVaultTheme(
 ) {
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
+   val isPureBlack = settings.themeMode == ThemeMode.PURE_BLACK
     val isDark = when (settings.themeMode) {
         ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
+        ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
         ThemeMode.SYSTEM -> systemDark
     }
 
     val rawScheme = when {
         settings.palette == AppPalette.DYNAMIC_MATERIAL_YOU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val dyn = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            if (isDark) {
-                dyn
-            } else {
-                // Keep crisp pure-white canvas on light Material You
-                dyn.copy(background = Color.White, surface = Color.White)
-            }
+            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         isDark -> buildDarkPaletteScheme(settings.palette)
         else -> buildLightPaletteScheme(settings.palette)
     }
 
+    val baseScheme = if (isPureBlack) rawScheme.copy(background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF0E0E10), surfaceContainer = Color(0xFF141418), surfaceContainerHigh = Color(0xFF1C1C22), surfaceContainerHighest = Color(0xFF24242C)) else rawScheme
     // Live instant color-crossfade animation across all key tokens
-    val animatedScheme = rawScheme.copy(
-        primary = animateColor(rawScheme.primary),
-        onPrimary = animateColor(rawScheme.onPrimary),
-        primaryContainer = animateColor(rawScheme.primaryContainer),
-        onPrimaryContainer = animateColor(rawScheme.onPrimaryContainer),
-        secondary = animateColor(rawScheme.secondary),
-        onSecondary = animateColor(rawScheme.onSecondary),
-        secondaryContainer = animateColor(rawScheme.secondaryContainer),
-        onSecondaryContainer = animateColor(rawScheme.onSecondaryContainer),
-        tertiary = animateColor(rawScheme.tertiary),
-        onTertiary = animateColor(rawScheme.onTertiary),
-        tertiaryContainer = animateColor(rawScheme.tertiaryContainer),
-        onTertiaryContainer = animateColor(rawScheme.onTertiaryContainer),
-        error = animateColor(rawScheme.error),
-        onError = animateColor(rawScheme.onError),
-        errorContainer = animateColor(rawScheme.errorContainer),
-        onErrorContainer = animateColor(rawScheme.onErrorContainer),
-        background = animateColor(rawScheme.background),
-        onBackground = animateColor(rawScheme.onBackground),
-        surface = animateColor(rawScheme.surface),
-        onSurface = animateColor(rawScheme.onSurface),
-        surfaceVariant = animateColor(rawScheme.surfaceVariant),
-        onSurfaceVariant = animateColor(rawScheme.onSurfaceVariant),
-        outline = animateColor(rawScheme.outline),
-        outlineVariant = animateColor(rawScheme.outlineVariant)
+    val animatedScheme = baseScheme.copy(
+        primary = animateColor(baseScheme.primary),
+        onPrimary = animateColor(baseScheme.onPrimary),
+        primaryContainer = animateColor(baseScheme.primaryContainer),
+        onPrimaryContainer = animateColor(baseScheme.onPrimaryContainer),
+        secondary = animateColor(baseScheme.secondary),
+        onSecondary = animateColor(baseScheme.onSecondary),
+        secondaryContainer = animateColor(baseScheme.secondaryContainer),
+        onSecondaryContainer = animateColor(baseScheme.onSecondaryContainer),
+        tertiary = animateColor(baseScheme.tertiary),
+        onTertiary = animateColor(baseScheme.onTertiary),
+        tertiaryContainer = animateColor(baseScheme.tertiaryContainer),
+        onTertiaryContainer = animateColor(baseScheme.onTertiaryContainer),
+        error = animateColor(baseScheme.error),
+        onError = animateColor(baseScheme.onError),
+        errorContainer = animateColor(baseScheme.errorContainer),
+        onErrorContainer = animateColor(baseScheme.onErrorContainer),
+        background = animateColor(baseScheme.background),
+        onBackground = animateColor(baseScheme.onBackground),
+        surface = animateColor(baseScheme.surface),
+        onSurface = animateColor(baseScheme.onSurface),
+        surfaceVariant = animateColor(baseScheme.surfaceVariant),
+        onSurfaceVariant = animateColor(baseScheme.onSurfaceVariant),
+        outline = animateColor(baseScheme.outline),
+        outlineVariant = animateColor(baseScheme.outlineVariant),
+        surfaceContainerLowest = animateColor(baseScheme.surfaceContainerLowest),
+        surfaceContainerLow = animateColor(baseScheme.surfaceContainerLow),
+        surfaceContainer = animateColor(baseScheme.surfaceContainer),
+        surfaceContainerHigh = animateColor(baseScheme.surfaceContainerHigh),
+        surfaceContainerHighest = animateColor(baseScheme.surfaceContainerHighest)
     )
 
     val accentTokens = NotiVaultAccentTokens(
@@ -528,11 +529,11 @@ fun NotiVaultTheme(
         isDark = isDark,
         isRainbow = settings.palette == AppPalette.GOOGLE_RAINBOW,
         accentGradient = accentGradientFor(settings.palette, animatedScheme),
-        softSurface = animateColor(if (isDark) Color(0xFF171D28) else Color(0xFFF7F9FC)),
-        cardBackground = animateColor(if (isDark) Color(0xFF151B25) else Color(0xFFFFFFFF)),
-        deletedCardBackground = animateColor(if (isDark) Color(0xFF231619) else Color(0xFFFFF8F7)),
-        bubbleBackground = animateColor(if (isDark) Color(0xFF1E2634) else Color(0xFFF3F6FB)),
-        pillShadowColor = if (isDark) Color(0x66000000) else Color(0x1C182438)
+        softSurface = animatedScheme.surfaceContainer,
+        cardBackground = animatedScheme.surfaceContainerLow,
+        deletedCardBackground = animateColor(if (isDark) animatedScheme.errorContainer.copy(alpha = 0.34f) else animatedScheme.errorContainer.copy(alpha = 0.42f)),
+        bubbleBackground = animatedScheme.surfaceContainerHigh,
+        pillShadowColor = if (isDark) Color(0x55000000) else Color(0x16000000)
     )
 
     CompositionLocalProvider(LocalNotiVaultAccent provides accentTokens) {
