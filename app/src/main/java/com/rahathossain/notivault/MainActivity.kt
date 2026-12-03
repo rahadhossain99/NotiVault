@@ -22,8 +22,8 @@ class MainActivity : ComponentActivity() {
         val themeRepo = ThemePreferencesRepository.getInstance(applicationContext)
 
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
-            navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE)
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         )
 
         setContent {
@@ -31,21 +31,20 @@ class MainActivity : ComponentActivity() {
             val systemDark = isSystemInDarkTheme()
             val isDark = when (settings.themeMode) {
                 ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
+                ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
                 ThemeMode.SYSTEM -> systemDark
             }
 
             LaunchedEffect(isDark) {
                 if (isDark) {
-                    val darkScrim = Color.parseColor("#0E1117")
                     enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.dark(darkScrim),
-                        navigationBarStyle = SystemBarStyle.dark(darkScrim)
+                        statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                        navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
                     )
                 } else {
                     enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
-                        navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE)
+                        statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                        navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                     )
                 }
             }
