@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,12 +48,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -68,13 +68,16 @@ data class ViewerPhotoRequest(
     val subtitle: String
 )
 
+private val MediaViewerBackdrop = Color(0xFF0A0B0E)
+private val MediaViewerScrim = Color(0xD90A0B0E)
+
 @Composable
 fun FullScreenImageViewerDialog(
     request: ViewerPhotoRequest,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
 
     var imageBitmap by remember(request.imagePath) { mutableStateOf<ImageBitmap?>(null) }
@@ -92,7 +95,7 @@ fun FullScreenImageViewerDialog(
     var offset by remember { mutableStateOf(Offset.Zero) }
     val smoothScale by animateFloatAsState(
         targetValue = scale,
-        animationSpec = ExpressiveBouncySpring,
+        animationSpec = ExpressiveSpatialFloatSpring,
         label = "viewerZoom"
     )
 
@@ -106,16 +109,15 @@ fun FullScreenImageViewerDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF07090D))
+                .background(MediaViewerBackdrop)
         ) {
-            // Zoomable & Pannable Image Surface
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onDoubleTap = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                view.performSegmentTick()
                                 if (scale > 1.2f) {
                                     scale = 1f
                                     offset = Offset.Zero
@@ -183,19 +185,21 @@ fun FullScreenImageViewerDialog(
                     .align(Alignment.TopCenter)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xCC07090D), Color.Transparent)
+                            listOf(MediaViewerScrim, Color.Transparent)
                         )
                     )
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
                     shape = CircleShape,
                     color = Color.White.copy(alpha = 0.14f),
                     modifier = Modifier
-                        .size(42.dp)
-                        .expressiveBounceClickable(scaleDown = 0.88f) { onDismiss() }
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .expressiveBounceClickable(scaleDown = 0.92f) { onDismiss() }
+                        .testTag("viewer_close_button")
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -211,7 +215,6 @@ fun FullScreenImageViewerDialog(
                     Text(
                         text = request.title,
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -226,15 +229,18 @@ fun FullScreenImageViewerDialog(
                 }
                 if (scale > 1.05f) {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = CircleShape,
                         color = Color.White.copy(alpha = 0.16f),
-                        modifier = Modifier.expressiveBounceClickable(scaleDown = 0.90f) {
-                            scale = 1f
-                            offset = Offset.Zero
-                        }
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .expressiveBounceClickable(scaleDown = 0.92f) {
+                                scale = 1f
+                                offset = Offset.Zero
+                            }
+                            .testTag("viewer_reset_zoom_button")
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -261,23 +267,26 @@ fun FullScreenImageViewerDialog(
                     .align(Alignment.BottomCenter)
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.Transparent, Color(0xD907090D))
+                            listOf(Color.Transparent, MediaViewerScrim)
                         )
                     )
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                    .padding(horizontal = 16.dp, vertical = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = Color.White,
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier
                         .weight(1f)
-                        .expressiveBounceClickable(scaleDown = 0.93f) {
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .expressiveBounceClickable(scaleDown = 0.95f) {
                             scope.launch {
                                 val ok = withContext(Dispatchers.IO) {
                                     ImageStorageHelper.saveToGallery(context, request.imagePath)
                                 }
+                                if (ok) view.performConfirmTick()
                                 Toast.makeText(
                                     context,
                                     if (ok) "Saved to Pictures/NotiVault" else "Could not save photo",
@@ -285,6 +294,7 @@ fun FullScreenImageViewerDialog(
                                 ).show()
                             }
                         }
+                        .testTag("viewer_save_button")
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 14.dp, horizontal = 16.dp),
@@ -294,31 +304,33 @@ fun FullScreenImageViewerDialog(
                         Icon(
                             imageVector = Icons.Filled.Download,
                             contentDescription = null,
-                            tint = Color(0xFF151922),
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Save to Gallery",
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF151922)
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = Color.White.copy(alpha = 0.16f),
                     modifier = Modifier
                         .weight(1f)
-                        .expressiveBounceClickable(scaleDown = 0.93f) {
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .expressiveBounceClickable(scaleDown = 0.95f) {
                             ImageStorageHelper.shareImage(
                                 context = context,
                                 imagePath = request.imagePath,
                                 caption = "${request.title} — ${request.subtitle}"
                             )
                         }
+                        .testTag("viewer_share_button")
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 14.dp, horizontal = 16.dp),
@@ -335,7 +347,6 @@ fun FullScreenImageViewerDialog(
                         Text(
                             text = "Share",
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
                     }

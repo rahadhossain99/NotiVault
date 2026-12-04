@@ -8,44 +8,65 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class AppPalette(
     val id: String,
     val displayName: String,
+    val shortLabel: String,
     val subtitle: String,
-    val previewHex: Long
+    val swatchTopHex: Long,
+    val swatchBottomLeftHex: Long,
+    val swatchBottomRightHex: Long
 ) {
     DYNAMIC_MATERIAL_YOU(
         id = "dynamic_you",
         displayName = "Material You",
+        shortLabel = "You",
         subtitle = "Android 12+ Wallpaper",
-        previewHex = 0xFF5F6368
+        swatchTopHex = 0xFF3E638C,
+        swatchBottomLeftHex = 0xFFD2E4FF,
+        swatchBottomRightHex = 0xFF28466B
     ),
     GOOGLE_RAINBOW(
         id = "google_rainbow",
-        displayName = "Google Rainbow",
+        displayName = "Google Prism",
+        shortLabel = "Prism",
         subtitle = "Prismatic Expressive",
-        previewHex = 0xFF4285F4
+        swatchTopHex = 0xFF2B63B8,
+        swatchBottomLeftHex = 0xFFD7E3FF,
+        swatchBottomRightHex = 0xFF1E8E3E
     ),
     NEON_EMERALD(
         id = "neon_emerald",
         displayName = "Neon Emerald",
-        subtitle = "Aura Expressive Teal",
-        previewHex = 0xFF00BFA5
+        shortLabel = "Emerald",
+        subtitle = "Calm Botanical Teal",
+        swatchTopHex = 0xFF006B5E,
+        swatchBottomLeftHex = 0xFFC5EFE6,
+        swatchBottomRightHex = 0xFF004F45
     ),
     PIXEL_BLUE(
         id = "pixel_blue",
         displayName = "Pixel Blue",
+        shortLabel = "Pixel",
         subtitle = "Classic Google Blue",
-        previewHex = 0xFF1A73E8
+        swatchTopHex = 0xFF2860B5,
+        swatchBottomLeftHex = 0xFFD6E3FF,
+        swatchBottomRightHex = 0xFF174489
     ),
     SUNSET_CORAL(
         id = "sunset_coral",
         displayName = "Sunset Coral",
-        subtitle = "Warm Vibrant Red",
-        previewHex = 0xFFFF5252
+        shortLabel = "Coral",
+        subtitle = "Warm Terracotta Red",
+        swatchTopHex = 0xFFB03A31,
+        swatchBottomLeftHex = 0xFFFFDAD5,
+        swatchBottomRightHex = 0xFF7D2721
     ),
     ROYAL_AMETHYST(
         id = "royal_amethyst",
         displayName = "Royal Amethyst",
-        subtitle = "Deep Vivid Violet",
-        previewHex = 0xFF7C4DFF
+        shortLabel = "Violet",
+        subtitle = "Refined Iris Violet",
+        swatchTopHex = 0xFF6548A8,
+        swatchBottomLeftHex = 0xFFE9DDFF,
+        swatchBottomRightHex = 0xFF472C82
     );
 
     companion object {
@@ -58,8 +79,7 @@ enum class AppPalette(
 enum class ThemeMode(val id: String, val label: String) {
     SYSTEM("system", "System"),
     LIGHT("light", "Light"),
-    DARK("dark", "Dark"),
-    PURE_BLACK("pure_black", "Black");
+    DARK("dark", "Dark");
 
     companion object {
         fun fromId(id: String?): ThemeMode {
@@ -70,7 +90,8 @@ enum class ThemeMode(val id: String, val label: String) {
 
 data class ThemeSettings(
     val palette: AppPalette = AppPalette.DYNAMIC_MATERIAL_YOU,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val isPureBlack: Boolean = false
 )
 
 class ThemePreferencesRepository private constructor(context: Context) {
@@ -82,8 +103,25 @@ class ThemePreferencesRepository private constructor(context: Context) {
 
     private fun readSettings(): ThemeSettings {
         val palette = AppPalette.fromId(prefs.getString(KEY_PALETTE, AppPalette.DYNAMIC_MATERIAL_YOU.id))
-        val mode = ThemeMode.fromId(prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id))
-        return ThemeSettings(palette = palette, themeMode = mode)
+        val rawMode = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id)
+        val legacyPureBlack = rawMode == LEGACY_PURE_BLACK_ID
+        val mode = if (legacyPureBlack) ThemeMode.DARK else ThemeMode.fromId(rawMode)
+        val pureBlack = if (prefs.contains(KEY_PURE_BLACK)) {
+            prefs.getBoolean(KEY_PURE_BLACK, false)
+        } else {
+            legacyPureBlack
+        }
+        if (legacyPureBlack) {
+            prefs.edit()
+                .putString(KEY_THEME_MODE, ThemeMode.DARK.id)
+                .putBoolean(KEY_PURE_BLACK, true)
+                .apply()
+        }
+        return ThemeSettings(
+            palette = palette,
+            themeMode = mode,
+            isPureBlack = pureBlack
+        )
     }
 
     fun setPalette(palette: AppPalette) {
@@ -96,10 +134,17 @@ class ThemePreferencesRepository private constructor(context: Context) {
         _settings.value = _settings.value.copy(themeMode = mode)
     }
 
+    fun setPureBlack(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_PURE_BLACK, enabled).apply()
+        _settings.value = _settings.value.copy(isPureBlack = enabled)
+    }
+
     companion object {
         private const val PREFS_NAME = "notivault_theme_prefs"
         private const val KEY_PALETTE = "selected_palette"
         private const val KEY_THEME_MODE = "selected_theme_mode"
+        private const val KEY_PURE_BLACK = "is_pure_black_oled"
+        private const val LEGACY_PURE_BLACK_ID = "pure_black"
 
         @Volatile
         private var INSTANCE: ThemePreferencesRepository? = null

@@ -1,15 +1,18 @@
 package com.rahathossain.notivault.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -18,6 +21,7 @@ import androidx.compose.material.icons.filled.AutoDelete
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +32,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rahathossain.notivault.ui.components.ExpressiveOutlinedButton
@@ -55,22 +61,28 @@ fun NotificationDetailBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = accent.cardBackground,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+        }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 28.dp)
+                .padding(bottom = 24.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIconAvatar(
                     icon = icon,
                     appName = group.appName,
-                    packageName = group.packageName,
-                    size = 48.dp
+                    size = 44.dp
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -81,20 +93,19 @@ fun NotificationDetailBottomSheet(
                         Text(
                             text = group.appName,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         if (group.messageCount > 1) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = CircleShape,
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
                                 Text(
                                     text = "${group.messageCount} msgs",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
                             }
                         }
@@ -111,19 +122,19 @@ fun NotificationDetailBottomSheet(
                 Spacer(modifier = Modifier.height(12.dp))
                 val anySenderDeleted = group.records.any { it.isDeleted }
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.errorContainer
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Filled.AutoDelete,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp)
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(15.dp)
                         )
                         Text(
                             text = buildString {
@@ -131,8 +142,8 @@ fun NotificationDetailBottomSheet(
                                 group.latestDeletedAt?.let { append(" • ${formatFullDateTime(it)}") }
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onErrorContainer
                         )
                     }
                 }
@@ -143,11 +154,11 @@ fun NotificationDetailBottomSheet(
             Text(
                 text = group.title,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             if (group.conversationTitle.isNotBlank() && group.conversationTitle != group.title) {
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "Chat: ${group.conversationTitle}",
                     style = MaterialTheme.typography.labelMedium,
@@ -157,17 +168,16 @@ fun NotificationDetailBottomSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Render every message in this minute/session group cleanly
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 group.records.forEach { rec ->
                     val isRecDeleted = rec.isDeleted || rec.wasRevokedByApp
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
                         color = if (isRecDeleted) {
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.50f)
                         } else {
-                            accent.bubbleBackground
+                            accent.bubbleSurface
                         }
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
@@ -180,7 +190,7 @@ fun NotificationDetailBottomSheet(
                                 Text(
                                     text = senderLabel,
                                     style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = if (isRecDeleted) {
                                         MaterialTheme.colorScheme.error
                                     } else {
@@ -198,7 +208,7 @@ fun NotificationDetailBottomSheet(
                                 Text(
                                     text = rec.fullText,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onBackground
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
 
@@ -240,35 +250,38 @@ fun NotificationDetailBottomSheet(
             ) {
                 ExpressiveTonalButton(
                     onClick = onCopy,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("detail_copy_button")
                 ) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Copy", fontWeight = FontWeight.Bold)
+                    Text("Copy", style = MaterialTheme.typography.labelLarge)
                 }
                 ExpressiveOutlinedButton(
                     onClick = onShare,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("detail_share_button")
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Share", fontWeight = FontWeight.Bold)
+                    Text("Share", style = MaterialTheme.typography.labelLarge)
                 }
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CircleShape,
                     color = MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier
-                        .size(46.dp)
-                        .expressiveBounceClickable(scaleDown = 0.88f, onClick = onDelete)
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .expressiveBounceClickable(scaleDown = 0.92f, onClick = onDelete)
+                        .testTag("detail_delete_button")
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
+                    Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Filled.Delete,
-                            contentDescription = "Delete",
-                            tint = MaterialTheme.colorScheme.error,
+                            contentDescription = "Delete notification",
+                            tint = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.size(21.dp)
                         )
                     }

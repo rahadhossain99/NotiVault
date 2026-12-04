@@ -13,20 +13,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoDelete
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Photo
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,10 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -53,9 +57,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.rahathossain.notivault.data.NotificationRecord
+import com.rahathossain.notivault.ui.components.CardGroupPosition
 import com.rahathossain.notivault.ui.components.ExpressiveCard
+import com.rahathossain.notivault.ui.components.ExpressiveSectionHeader
+import com.rahathossain.notivault.ui.components.ExpressiveSpatialSizeSpring
 import com.rahathossain.notivault.ui.components.SwipeableActionCard
+import com.rahathossain.notivault.ui.components.TonalCircleIconBadge
 import com.rahathossain.notivault.ui.components.ViewerPhotoRequest
+import com.rahathossain.notivault.ui.components.cardGroupPositionOf
 import com.rahathossain.notivault.ui.components.expressiveBounceClickable
 import com.rahathossain.notivault.ui.theme.LocalNotiVaultAccent
 import com.rahathossain.notivault.util.ImageStorageHelper
@@ -77,65 +86,77 @@ fun GroupedNotificationList(
     onPhotoClick: (ViewerPhotoRequest) -> Unit,
     onSwipeCopy: (NotificationGroup) -> Unit,
     onSwipeDelete: (NotificationGroup) -> Unit,
-    bottomSpacer: Dp = 104.dp
+    modifier: Modifier = Modifier,
+    emptyIcon: ImageVector = Icons.Outlined.NotificationsNone,
+    topHeaderContent: (LazyListScope.() -> Unit)? = null
 ) {
     val context = LocalContext.current
-
-    if (groups.isEmpty()) {
-        EmptyStateView(title = emptyTitle, subtitle = emptySubtitle)
-        return
-    }
+    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val byDate = remember(groups) {
         groups.groupBy { formatDateHeader(it.latestTimestamp) }
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 16.dp,
             end = 16.dp,
-            top = 6.dp,
-            bottom = bottomSpacer
+            top = 4.dp,
+            bottom = 116.dp + navBarBottom
         ),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        byDate.forEach { (dateLabel, dateGroups) ->
-            item(key = "header_$dateLabel") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 2.dp, start = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = dateLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+        if (topHeaderContent != null) {
+            topHeaderContent()
+        }
+
+        if (groups.isEmpty()) {
+            item(key = "empty_state") {
+                EmptyStateView(
+                    title = emptyTitle,
+                    subtitle = emptySubtitle,
+                    icon = emptyIcon,
+                    modifier = Modifier.fillParentMaxHeight(0.72f)
+                )
+            }
+        } else {
+            val entries = byDate.entries.toList()
+            entries.forEachIndexed { sectionIndex, (dateLabel, dateGroups) ->
+                item(key = "header_$dateLabel") {
+                    ExpressiveSectionHeader(
+                        title = dateLabel,
+                        modifier = Modifier.padding(
+                            top = if (sectionIndex == 0 && topHeaderContent == null) 4.dp else 14.dp
+                        )
                     )
                 }
-            }
 
-            items(dateGroups, key = { it.groupKey }) { group ->
-                SwipeableActionCard(
-                    modifier = Modifier.animateItem(
-                        fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                        placementSpec = spring(
-                            dampingRatio = Spring.DampingRatioLowBouncy,
-                            stiffness = Spring.StiffnessMediumLow
+                itemsIndexed(
+                    items = dateGroups,
+                    key = { _, item -> item.groupKey }
+                ) { index, group ->
+                    val position = cardGroupPositionOf(index, dateGroups.size)
+                    SwipeableActionCard(
+                        groupPosition = position,
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                            placementSpec = spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        ),
+                        onSwipeCopy = { onSwipeCopy(group) },
+                        onSwipeDelete = { onSwipeDelete(group) }
+                    ) {
+                        GroupedNotificationCard(
+                            group = group,
+                            icon = loadAppIcon(context, group.packageName, iconCache),
+                            groupPosition = position,
+                            onClick = { onGroupClick(group) },
+                            onPhotoClick = onPhotoClick
                         )
-                    ),
-                    onSwipeCopy = { onSwipeCopy(group) },
-                    onSwipeDelete = { onSwipeDelete(group) }
-                ) {
-                    GroupedNotificationCard(
-                        group = group,
-                        icon = loadAppIcon(context, group.packageName, iconCache),
-                        onClick = { onGroupClick(group) },
-                        onPhotoClick = onPhotoClick
-                    )
+                    }
                 }
             }
         }
@@ -146,6 +167,7 @@ fun GroupedNotificationList(
 fun GroupedNotificationCard(
     group: NotificationGroup,
     icon: ImageBitmap?,
+    groupPosition: CardGroupPosition = CardGroupPosition.SINGLE,
     onClick: () -> Unit,
     onPhotoClick: (ViewerPhotoRequest) -> Unit
 ) {
@@ -156,34 +178,30 @@ fun GroupedNotificationCard(
 
     ExpressiveCard(
         onClick = onClick,
+        groupPosition = groupPosition,
         modifier = Modifier
             .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
-        containerColor = if (isFlaggedDeleted) accent.deletedCardBackground else accent.cardBackground,
-        borderColor = Color.Transparent,
-        useRainbowBorder = false
+            .animateContentSize(animationSpec = ExpressiveSpatialSizeSpring),
+        containerColor = if (isFlaggedDeleted) {
+            accent.deletedCardSurface
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.Top
         ) {
             AppIconAvatar(
                 icon = icon,
                 appName = group.appName,
-                packageName = group.packageName,
-                ringColors = accent.appRingColors(group.packageName)
+                size = 40.dp
             )
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                // Header row: App Name + X msgs pill + Time
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -192,7 +210,7 @@ fun GroupedNotificationCard(
                         text = group.appName,
                         style = MaterialTheme.typography.labelMedium,
                         color = appColor,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -201,15 +219,15 @@ fun GroupedNotificationCard(
                     if (isMultiMessage) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
                                 text = "${group.messageCount} msgs",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.5.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                             )
                         }
                     }
@@ -224,25 +242,22 @@ fun GroupedNotificationCard(
 
                 Spacer(modifier = Modifier.height(3.dp))
 
-                // Title / Sender
                 Text(
                     text = group.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(5.dp))
 
                 if (isMultiMessage) {
-                    // Tidy individual mini chat bubbles inside one card
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         val visibleRecords = group.records.takeLast(5)
                         if (group.records.size > 5) {
                             Text(
-                                text = "+${group.records.size - 5} earlier messages in this minute",
+                                text = "+${group.records.size - 5} earlier messages",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
@@ -295,30 +310,29 @@ fun GroupedNotificationCard(
                     }
                 }
 
-                // Deleted / Revoked highlight badge
                 if (isFlaggedDeleted) {
                     Spacer(modifier = Modifier.height(8.dp))
                     val anySenderDeleted = group.records.any { it.isDeleted }
                     val deletedAtText = group.latestDeletedAt?.let { " • ${formatTimeOnly(it)}" }.orEmpty()
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.errorContainer
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.5.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.AutoDelete,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.size(13.dp)
                             )
                             Text(
                                 text = (if (anySenderDeleted) "Deleted by sender • Saved" else "Removed by app • Saved") + deletedAtText,
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }
@@ -340,7 +354,7 @@ private fun MiniChatBubble(
     val bubbleColor = if (isDeleted) {
         MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
     } else {
-        accent.bubbleBackground
+        accent.bubbleSurface
     }
 
     Surface(
@@ -348,19 +362,19 @@ private fun MiniChatBubble(
         shape = RoundedCornerShape(topStart = 6.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 16.dp),
         color = bubbleColor
     ) {
-        Column(modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             if (showSenderName) {
                 Text(
                     text = record.sender,
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
             Text(
                 text = record.fullText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 4,
                 overflow = TextOverflow.Ellipsis
             )
@@ -396,9 +410,9 @@ fun NotificationPhotoThumbnail(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .border(0.8.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
             .expressiveBounceClickable(scaleDown = 0.96f, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -413,11 +427,11 @@ fun NotificationPhotoThumbnail(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(8.dp),
-                shape = RoundedCornerShape(10.dp),
-                color = Color.Black.copy(alpha = 0.58f)
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.64f)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -445,44 +459,45 @@ fun NotificationPhotoThumbnail(
     }
 }
 
+/**
+ * Uniform circular app icon avatar matching the app-wide circular leading iconography.
+ */
 @Composable
 fun AppIconAvatar(
     icon: ImageBitmap?,
     appName: String,
-    packageName: String = "",
-    ringColors: List<Color> = LocalNotiVaultAccent.current.appRingColors(packageName),
-    size: Dp = 44.dp
+    size: Dp = 40.dp
 ) {
-    val accent = LocalNotiVaultAccent.current
     Box(
         modifier = Modifier
             .size(size)
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(3.dp),
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(2.dp),
         contentAlignment = Alignment.Center
     ) {
         if (icon != null) {
             Image(
                 bitmap = icon,
                 contentDescription = appName,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(CircleShape)
             )
         } else {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = appName.firstOrNull()?.uppercase() ?: "N",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -490,40 +505,31 @@ fun AppIconAvatar(
 }
 
 @Composable
-fun EmptyStateView(title: String, subtitle: String) {
-    val accent = LocalNotiVaultAccent.current
+fun EmptyStateView(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Outlined.NotificationsNone
+) {
     Box(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier
+            .fillMaxWidth()
             .padding(horizontal = 32.dp, vertical = 48.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(78.dp)
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(
-                        width = 1.6.dp,
-                        brush = Brush.linearGradient(accent.accentGradient.map { it.copy(alpha = 0.65f) }),
-                        shape = RoundedCornerShape(26.dp)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Notifications,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(36.dp)
-                )
-            }
+            TonalCircleIconBadge(
+                icon = icon,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                size = 76.dp,
+                iconSize = 34.dp
+            )
             Spacer(modifier = Modifier.height(18.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(6.dp))

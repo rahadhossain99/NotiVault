@@ -2,7 +2,8 @@ package com.rahathossain.notivault.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.rahathossain.notivault.data.AppPalette
@@ -25,11 +27,12 @@ import com.rahathossain.notivault.data.ThemeMode
 import com.rahathossain.notivault.data.ThemeSettings
 import kotlin.math.abs
 
-val GoogleBlue = Color(0xFF4285F4)
-val GoogleRed = Color(0xFFEA4335)
-val GoogleYellow = Color(0xFFFBBC04)
-val GoogleGreen = Color(0xFF34A853)
-val GoogleViolet = Color(0xFFA142F4)
+// Harmonious Google Prism accent stops (refined for M3 Expressive)
+val GoogleBlue = Color(0xFF3370D6)
+val GoogleRed = Color(0xFFD14136)
+val GoogleYellow = Color(0xFFE0A40B)
+val GoogleGreen = Color(0xFF2B8A44)
+val GoogleViolet = Color(0xFF8347D4)
 
 val GoogleRainbowColors = listOf(
     GoogleBlue,
@@ -48,42 +51,42 @@ val GoogleRainbowStops = listOf(
     GoogleGreen
 )
 
+/**
+ * M3 Expressive Effects Spring: crisp, liquid color crossfade with zero overshoot.
+ */
+val ExpressiveColorEffectsSpring = spring<Color>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = Spring.StiffnessMediumLow
+)
+
 @Immutable
 data class NotiVaultAccentTokens(
-    val palette: AppPalette = AppPalette.GOOGLE_RAINBOW,
+    val palette: AppPalette = AppPalette.DYNAMIC_MATERIAL_YOU,
     val isDark: Boolean = false,
-    val isRainbow: Boolean = true,
+    val isPureBlack: Boolean = false,
+    val isRainbow: Boolean = false,
     val accentGradient: List<Color> = GoogleRainbowColors,
-    val softSurface: Color = Color(0xFFF7F9FC),
-    val cardBackground: Color = Color(0xFFFFFFFF),
-    val deletedCardBackground: Color = Color(0xFFFFF8F7),
-    val bubbleBackground: Color = Color(0xFFF3F6FB),
-    val pillShadowColor: Color = Color(0x181A2538)
+    val successContainer: Color = Color(0xFFD8EBD5),
+    val onSuccessContainer: Color = Color(0xFF14451D),
+    val photosAccent: Color = Color(0xFF14451D),
+    val warningContainer: Color = Color(0xFFFFEBC2),
+    val onWarningContainer: Color = Color(0xFF5D4000),
+    val deletedCardSurface: Color = Color(0xFFFFF5F4),
+    val bubbleSurface: Color = Color(0xFFF6ECEA)
 ) {
-    fun appRingColors(packageName: String): List<Color> {
-        if (!isRainbow) {
-            return accentGradient
-        }
-        val idx = abs(packageName.hashCode()) % GoogleRainbowStops.size
-        val c1 = GoogleRainbowStops[idx]
-        val c2 = GoogleRainbowStops[(idx + 1) % GoogleRainbowStops.size]
-        val c3 = GoogleRainbowStops[(idx + 2) % GoogleRainbowStops.size]
-        return listOf(c1, c2, c3)
-    }
-
     fun appLabelColor(packageName: String, fallback: Color): Color {
         if (!isRainbow) return fallback
         return when (packageName) {
-            "com.whatsapp", "com.whatsapp.w4b" -> if (isDark) Color(0xFF4ADE80) else Color(0xFF1E8E3E)
-            "com.facebook.orca", "com.facebook.mlite" -> if (isDark) Color(0xFF60A5FA) else Color(0xFF1A73E8)
-            "com.imo.android.imoim", "com.imo.android.imoimhd", "com.imo.android.imoimbeta" -> if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
-            "com.instagram.android" -> if (isDark) Color(0xFFF472B6) else Color(0xFFD93065)
-            "org.telegram.messenger", "org.telegram.messenger.web" -> if (isDark) Color(0xFF38BDF8) else Color(0xFF0088CC)
+            "com.whatsapp", "com.whatsapp.w4b" -> if (isDark) Color(0xFF81C784) else Color(0xFF1E7E34)
+            "com.facebook.orca", "com.facebook.mlite" -> if (isDark) Color(0xFF8AB4F8) else Color(0xFF1A64C8)
+            "com.imo.android.imoim", "com.imo.android.imoimhd", "com.imo.android.imoimbeta" -> if (isDark) Color(0xFF7DD3FC) else Color(0xFF0369A1)
+            "com.instagram.android" -> if (isDark) Color(0xFFF48FB1) else Color(0xFFC2185B)
+            "org.telegram.messenger", "org.telegram.messenger.web" -> if (isDark) Color(0xFF7DD3FC) else Color(0xFF0277BD)
             else -> {
                 val paletteColors = if (isDark) {
-                    listOf(Color(0xFF6BA5FF), Color(0xFFFF7B72), Color(0xFFFBD15B), Color(0xFF5BD47E), Color(0xFFC38BFF))
+                    listOf(Color(0xFF8AB4F8), Color(0xFFF28B82), Color(0xFFFDD663), Color(0xFF81C995), Color(0xFFC58AF9))
                 } else {
-                    listOf(Color(0xFF1A73E8), Color(0xFFD93025), Color(0xFFCA8A04), Color(0xFF1E8E3E), Color(0xFF7C3AED))
+                    listOf(Color(0xFF2860B5), Color(0xFFB03A31), Color(0xFF9C6D00), Color(0xFF1E7E34), Color(0xFF6548A8))
                 }
                 paletteColors[abs(packageName.hashCode()) % paletteColors.size]
             }
@@ -93,74 +96,99 @@ data class NotiVaultAccentTokens(
 
 val LocalNotiVaultAccent = staticCompositionLocalOf { NotiVaultAccentTokens() }
 
+/**
+ * Pixel-grade Material 3 Expressive Typography using the native Android system font.
+ * Strict weight discipline: Normal/Medium for headers and titles, SemiBold for section labels,
+ * and tabular numerals (tnum) for hero counters.
+ */
 private val ExpressiveTypography = Typography(
     displaySmall = TextStyle(
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
         fontSize = 32.sp,
         lineHeight = 38.sp,
-        letterSpacing = (-0.75).sp
+        letterSpacing = (-0.25).sp
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 31.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.2).sp
     ),
     headlineMedium = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
-        letterSpacing = (-0.5).sp
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.15).sp,
+        fontFeatureSettings = "tnum"
     ),
     headlineSmall = TextStyle(
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 22.sp,
         lineHeight = 28.sp,
-        letterSpacing = (-0.35).sp
+        letterSpacing = 0.sp
     ),
     titleLarge = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 21.sp,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
+        fontSize = 20.sp,
         lineHeight = 26.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = 0.sp
     ),
     titleMedium = TextStyle(
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        letterSpacing = (-0.15).sp
+        letterSpacing = 0.sp
     ),
     titleSmall = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.5.sp,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
         lineHeight = 20.sp,
-        letterSpacing = (-0.1).sp
+        letterSpacing = 0.sp
     ),
     bodyLarge = TextStyle(
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.5.sp,
+        fontSize = 15.sp,
         lineHeight = 22.sp,
-        letterSpacing = 0.sp
+        letterSpacing = 0.1.sp
     ),
     bodyMedium = TextStyle(
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.sp
+        fontSize = 13.5.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.1.sp
     ),
     bodySmall = TextStyle(
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 12.5.sp,
         lineHeight = 17.sp,
-        letterSpacing = 0.1.sp
+        letterSpacing = 0.15.sp
     ),
     labelLarge = TextStyle(
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 13.5.sp,
+        fontSize = 13.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.1.sp
     ),
     labelMedium = TextStyle(
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.15.sp
     ),
     labelSmall = TextStyle(
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
@@ -168,343 +196,401 @@ private val ExpressiveTypography = Typography(
     )
 )
 
+/**
+ * Harmonious HCT-calibrated Light Color Schemes.
+ * Screen Canvas = surfaceContainer; Cards & Floating Nav = surfaceContainerLowest (#FFFFFF);
+ * Hero Bento Tiles = surfaceContainerLow.
+ */
 private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
     return when (palette) {
-        AppPalette.GOOGLE_RAINBOW -> lightColorScheme(
-            primary = Color(0xFF1A73E8),
+        AppPalette.SUNSET_CORAL -> lightColorScheme(
+            primary = Color(0xFFB03A31),
             onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFEAF2FF),
-            onPrimaryContainer = Color(0xFF10499C),
-            secondary = Color(0xFF7C4DFF),
+            primaryContainer = Color(0xFFFFDAD5),
+            onPrimaryContainer = Color(0xFF410002),
+            secondary = Color(0xFF775652),
             onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFF3EEFF),
-            onSecondaryContainer = Color(0xFF3E1D9E),
-            tertiary = Color(0xFF1E8E3E),
+            secondaryContainer = Color(0xFFF5DDDA),
+            onSecondaryContainer = Color(0xFF3A2220),
+            tertiary = Color(0xFF14451D),
             onTertiary = Color(0xFFFFFFFF),
-            tertiaryContainer = Color(0xFFE6F6EC),
-            onTertiaryContainer = Color(0xFF0D5B26),
-            error = Color(0xFFEA4335),
+            tertiaryContainer = Color(0xFFD8EBD5),
+            onTertiaryContainer = Color(0xFF14451D),
+            error = Color(0xFFBA1A1A),
             onError = Color(0xFFFFFFFF),
-            errorContainer = Color(0xFFFDECEB),
-            onErrorContainer = Color(0xFFA81D13),
-            background = Color(0xFFF6F8FC),
-            onBackground = Color(0xFF151922),
-            surface = Color(0xFFF6F8FC),
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            background = Color(0xFFF6ECEA),
+            onBackground = Color(0xFF231918),
+            surface = Color(0xFFF6ECEA),
+            onSurface = Color(0xFF231918),
+            surfaceVariant = Color(0xFFF0E0DD),
+            onSurfaceVariant = Color(0xFF534341),
+            outline = Color(0xFF857370),
+            outlineVariant = Color(0xFFD8C2BF),
             surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFFFFFF),
-            surfaceContainer = Color(0xFFEDF1F8),
-            surfaceContainerHigh = Color(0xFFE6ECF5),
-            surfaceContainerHighest = Color(0xFFDFE6F2),
-            onSurface = Color(0xFF151922),
-            surfaceVariant = Color(0xFFF5F7FB),
-            onSurfaceVariant = Color(0xFF5A6270),
-            outline = Color(0xFFD5DCE6),
-            outlineVariant = Color(0xFFE7ECF3)
-        )
-
-        AppPalette.NEON_EMERALD -> lightColorScheme(
-            primary = Color(0xFF00A890),
-            onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFDDF8F3),
-            onPrimaryContainer = Color(0xFF00574B),
-            secondary = Color(0xFF00BFA5),
-            onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFE5FAF6),
-            onSecondaryContainer = Color(0xFF004D42),
-            tertiary = Color(0xFF00897B),
-            onTertiary = Color(0xFFFFFFFF),
-            tertiaryContainer = Color(0xFFE0F2F1),
-            onTertiaryContainer = Color(0xFF004D40),
-            error = Color(0xFFE53935),
-            onError = Color(0xFFFFFFFF),
-            errorContainer = Color(0xFFFDECEB),
-            onErrorContainer = Color(0xFF9E1C1A),
-            background = Color(0xFFF4FAF8),
-            onBackground = Color(0xFF121A19),
-            surface = Color(0xFFF4FAF8),
-            surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFFFFFF),
-            surfaceContainer = Color(0xFFEAF5F2),
-            surfaceContainerHigh = Color(0xFFE1EFEA),
-            surfaceContainerHighest = Color(0xFFD8E8E2),
-            onSurface = Color(0xFF121A19),
-            surfaceVariant = Color(0xFFF2F9F8),
-            onSurfaceVariant = Color(0xFF4E6260),
-            outline = Color(0xFFCCE2DF),
-            outlineVariant = Color(0xFFE2F0EE)
+            surfaceContainerLow = Color(0xFFFFF8F6),
+            surfaceContainer = Color(0xFFF6ECEA),
+            surfaceContainerHigh = Color(0xFFEEE3E0),
+            surfaceContainerHighest = Color(0xFFE7DAD7)
         )
 
         AppPalette.PIXEL_BLUE -> lightColorScheme(
-            primary = Color(0xFF1A73E8),
+            primary = Color(0xFF2860B5),
             onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFE8F0FE),
-            onPrimaryContainer = Color(0xFF174EA6),
-            secondary = Color(0xFF4285F4),
+            primaryContainer = Color(0xFFD6E3FF),
+            onPrimaryContainer = Color(0xFF001B3E),
+            secondary = Color(0xFF555F71),
             onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFEDF3FE),
-            onSecondaryContainer = Color(0xFF184A9E),
-            tertiary = Color(0xFF1E8E3E),
+            secondaryContainer = Color(0xFFDCE3F2),
+            onSecondaryContainer = Color(0xFF141E2E),
+            tertiary = Color(0xFF14451D),
             onTertiary = Color(0xFFFFFFFF),
-            tertiaryContainer = Color(0xFFE6F4EA),
-            onTertiaryContainer = Color(0xFF137333),
-            error = Color(0xFFD93025),
+            tertiaryContainer = Color(0xFFD8EBD5),
+            onTertiaryContainer = Color(0xFF14451D),
+            error = Color(0xFFBA1A1A),
             onError = Color(0xFFFFFFFF),
-            errorContainer = Color(0xFFFCE8E6),
-            onErrorContainer = Color(0xFFA50E0E),
-            background = Color(0xFFF6F8FC),
-            onBackground = Color(0xFF171B22),
-            surface = Color(0xFFF6F8FC),
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            background = Color(0xFFEEF2F9),
+            onBackground = Color(0xFF191C22),
+            surface = Color(0xFFEEF2F9),
+            onSurface = Color(0xFF191C22),
+            surfaceVariant = Color(0xFFE0E5F0),
+            onSurfaceVariant = Color(0xFF44474F),
+            outline = Color(0xFF747780),
+            outlineVariant = Color(0xFFC4C8D4),
             surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFFFFFF),
-            surfaceContainer = Color(0xFFEDF1F8),
-            surfaceContainerHigh = Color(0xFFE6ECF5),
-            surfaceContainerHighest = Color(0xFFDFE6F2),
-            onSurface = Color(0xFF171B22),
-            surfaceVariant = Color(0xFFF5F8FD),
-            onSurfaceVariant = Color(0xFF5B6370),
-            outline = Color(0xFFD4DDF0),
-            outlineVariant = Color(0xFFE6ECF7)
+            surfaceContainerLow = Color(0xFFF7F9FD),
+            surfaceContainer = Color(0xFFEEF2F9),
+            surfaceContainerHigh = Color(0xFFE6EBF4),
+            surfaceContainerHighest = Color(0xFFDDE3EE)
         )
 
-        AppPalette.SUNSET_CORAL -> lightColorScheme(
-            primary = Color(0xFFFF5252),
+        AppPalette.GOOGLE_RAINBOW -> lightColorScheme(
+            primary = Color(0xFF2B63B8),
             onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFFFEBEC),
-            onPrimaryContainer = Color(0xFFA61C1C),
-            secondary = Color(0xFFFF7043),
+            primaryContainer = Color(0xFFD7E3FF),
+            onPrimaryContainer = Color(0xFF001B3E),
+            secondary = Color(0xFF5C587A),
             onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFFFF0EB),
-            onSecondaryContainer = Color(0xFF9C3010),
-            tertiary = Color(0xFF1E8E3E),
+            secondaryContainer = Color(0xFFE3DFF5),
+            onSecondaryContainer = Color(0xFF1D1938),
+            tertiary = Color(0xFF14451D),
             onTertiary = Color(0xFFFFFFFF),
-            tertiaryContainer = Color(0xFFE6F4EA),
-            onTertiaryContainer = Color(0xFF137333),
-            error = Color(0xFFD32F2F),
+            tertiaryContainer = Color(0xFFD8EBD5),
+            onTertiaryContainer = Color(0xFF14451D),
+            error = Color(0xFFBA1A1A),
             onError = Color(0xFFFFFFFF),
-            errorContainer = Color(0xFFFCE8E6),
-            onErrorContainer = Color(0xFF9A1B1B),
-            background = Color(0xFFFDF7F6),
-            onBackground = Color(0xFF1E1616),
-            surface = Color(0xFFFDF7F6),
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            background = Color(0xFFEFF2F8),
+            onBackground = Color(0xFF1A1C21),
+            surface = Color(0xFFEFF2F8),
+            onSurface = Color(0xFF1A1C21),
+            surfaceVariant = Color(0xFFE2E6F0),
+            onSurfaceVariant = Color(0xFF454852),
+            outline = Color(0xFF757884),
+            outlineVariant = Color(0xFFC6CAD6),
             surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFFFFFF),
-            surfaceContainer = Color(0xFFF7ECEA),
-            surfaceContainerHigh = Color(0xFFF1E3E0),
-            surfaceContainerHighest = Color(0xFFEADAD6),
-            onSurface = Color(0xFF1E1616),
-            surfaceVariant = Color(0xFFFDF6F6),
-            onSurfaceVariant = Color(0xFF6D5A5A),
-            outline = Color(0xFFECD8D8),
-            outlineVariant = Color(0xFFF5E8E8)
+            surfaceContainerLow = Color(0xFFF8FAFE),
+            surfaceContainer = Color(0xFFEFF2F8),
+            surfaceContainerHigh = Color(0xFFE7ECF4),
+            surfaceContainerHighest = Color(0xFFDFE5EE)
+        )
+
+        AppPalette.NEON_EMERALD -> lightColorScheme(
+            primary = Color(0xFF006B5E),
+            onPrimary = Color(0xFFFFFFFF),
+            primaryContainer = Color(0xFFBBEFE5),
+            onPrimaryContainer = Color(0xFF00201B),
+            secondary = Color(0xFF4A635E),
+            onSecondary = Color(0xFFFFFFFF),
+            secondaryContainer = Color(0xFFD1EAE4),
+            onSecondaryContainer = Color(0xFF08201C),
+            tertiary = Color(0xFF14451D),
+            onTertiary = Color(0xFFFFFFFF),
+            tertiaryContainer = Color(0xFFD8EBD5),
+            onTertiaryContainer = Color(0xFF14451D),
+            error = Color(0xFFBA1A1A),
+            onError = Color(0xFFFFFFFF),
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            background = Color(0xFFEBF3F0),
+            onBackground = Color(0xFF161D1B),
+            surface = Color(0xFFEBF3F0),
+            onSurface = Color(0xFF161D1B),
+            surfaceVariant = Color(0xFFDBE7E3),
+            onSurfaceVariant = Color(0xFF3F4946),
+            outline = Color(0xFF6F7976),
+            outlineVariant = Color(0xFFBEC9C5),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFF6FBF9),
+            surfaceContainer = Color(0xFFEBF3F0),
+            surfaceContainerHigh = Color(0xFFE2ECE8),
+            surfaceContainerHighest = Color(0xFFD9E5E1)
         )
 
         AppPalette.ROYAL_AMETHYST -> lightColorScheme(
-            primary = Color(0xFF7C4DFF),
+            primary = Color(0xFF6548A8),
             onPrimary = Color(0xFFFFFFFF),
-            primaryContainer = Color(0xFFF1ECFF),
-            onPrimaryContainer = Color(0xFF3E18B3),
-            secondary = Color(0xFF9E7BFF),
+            primaryContainer = Color(0xFFE9DDFF),
+            onPrimaryContainer = Color(0xFF22005D),
+            secondary = Color(0xFF615B71),
             onSecondary = Color(0xFFFFFFFF),
-            secondaryContainer = Color(0xFFF5F1FF),
-            onSecondaryContainer = Color(0xFF4C25C4),
-            tertiary = Color(0xFF00BFA5),
+            secondaryContainer = Color(0xFFE7DFF5),
+            onSecondaryContainer = Color(0xFF1E192B),
+            tertiary = Color(0xFF14451D),
             onTertiary = Color(0xFFFFFFFF),
-            tertiaryContainer = Color(0xFFE0F7F4),
-            onTertiaryContainer = Color(0xFF005B4F),
-            error = Color(0xFFE53935),
+            tertiaryContainer = Color(0xFFD8EBD5),
+            onTertiaryContainer = Color(0xFF14451D),
+            error = Color(0xFFBA1A1A),
             onError = Color(0xFFFFFFFF),
-            errorContainer = Color(0xFFFCE8E6),
-            onErrorContainer = Color(0xFF9E1C1A),
-            background = Color(0xFFF8F6FD),
-            onBackground = Color(0xFF181523),
-            surface = Color(0xFFF8F6FD),
+            errorContainer = Color(0xFFFFDAD6),
+            onErrorContainer = Color(0xFF410002),
+            background = Color(0xFFF2EEF8),
+            onBackground = Color(0xFF1D1B22),
+            surface = Color(0xFFF2EEF8),
+            onSurface = Color(0xFF1D1B22),
+            surfaceVariant = Color(0xFFE5DFF0),
+            onSurfaceVariant = Color(0xFF494552),
+            outline = Color(0xFF7A7584),
+            outlineVariant = Color(0xFFCBC4D5),
             surfaceContainerLowest = Color(0xFFFFFFFF),
-            surfaceContainerLow = Color(0xFFFFFFFF),
-            surfaceContainer = Color(0xFFEFEBF9),
-            surfaceContainerHigh = Color(0xFFE7E1F5),
-            surfaceContainerHighest = Color(0xFFDFD7F0),
-            onSurface = Color(0xFF181523),
-            surfaceVariant = Color(0xFFF7F5FD),
-            onSurfaceVariant = Color(0xFF605A73),
-            outline = Color(0xFFDFD8F2),
-            outlineVariant = Color(0xFFEDE8F9)
+            surfaceContainerLow = Color(0xFFFAF7FD),
+            surfaceContainer = Color(0xFFF2EEF8),
+            surfaceContainerHigh = Color(0xFFEAE5F3),
+            surfaceContainerHighest = Color(0xFFE2DCEB)
         )
 
         AppPalette.DYNAMIC_MATERIAL_YOU -> buildLightPaletteScheme(AppPalette.PIXEL_BLUE)
     }
 }
 
+/**
+ * Harmonious HCT-calibrated Dark Color Schemes.
+ * Screen Canvas = surfaceContainer (deep tinted Tone 8);
+ * Cards & Floating Nav = surfaceContainerLowest (elevated Tone 14 for clean card separation);
+ * Hero Bento Tiles = surfaceContainerLow (Tone 11 inside dark primaryContainer).
+ */
 private fun buildDarkPaletteScheme(palette: AppPalette): ColorScheme {
-    val baseBg = Color(0xFF111318)
-    val baseSurface = Color(0xFF111318)
-    val baseSurfaceContainerLowest = Color(0xFF0C0E12)
-    val baseSurfaceContainerLow = Color(0xFF191C22)
-    val baseSurfaceContainer = Color(0xFF1D2026)
-    val baseSurfaceContainerHigh = Color(0xFF272B33)
-    val baseSurfaceContainerHighest = Color(0xFF32363F)
-    val baseSurfaceVar = Color(0xFF1C2330)
-    val baseOutline = Color(0xFF2D3648)
-    val baseOutlineVar = Color(0xFF222A38)
-
     return when (palette) {
-        AppPalette.GOOGLE_RAINBOW -> darkColorScheme(
-            primary = Color(0xFF7AB2FF),
-            onPrimary = Color(0xFF06254E),
-            primaryContainer = Color(0xFF18345C),
-            onPrimaryContainer = Color(0xFFD6E6FF),
-            secondary = Color(0xFFB69BFF),
-            onSecondary = Color(0xFF250E66),
-            secondaryContainer = Color(0xFF311E68),
-            onSecondaryContainer = Color(0xFFE8DEFF),
-            tertiary = Color(0xFF66D98B),
-            onTertiary = Color(0xFF063818),
-            tertiaryContainer = Color(0xFF134824),
-            onTertiaryContainer = Color(0xFFD0F7DC),
-            error = Color(0xFFFF7B72),
-            onError = Color(0xFF5B0E0A),
-            errorContainer = Color(0xFF4E1B1A),
+        AppPalette.SUNSET_CORAL -> darkColorScheme(
+            primary = Color(0xFFFFB4AB),
+            onPrimary = Color(0xFF690005),
+            primaryContainer = Color(0xFF6E241E),
+            onPrimaryContainer = Color(0xFFFFDAD5),
+            secondary = Color(0xFFE7BDB8),
+            onSecondary = Color(0xFF442926),
+            secondaryContainer = Color(0xFF543734),
+            onSecondaryContainer = Color(0xFFFFDAD5),
+            tertiary = Color(0xFFA5D6A7),
+            onTertiary = Color(0xFF0E3816),
+            tertiaryContainer = Color(0xFF1E3A24),
+            onTertiaryContainer = Color(0xFFC8EBC9),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF641917),
             onErrorContainer = Color(0xFFFFDAD6),
-            background = baseBg,
-            onBackground = Color(0xFFF1F5FB),
-            surface = baseSurface,
-            onSurface = Color(0xFFF1F5FB),
-            surfaceVariant = baseSurfaceVar,
-            onSurfaceVariant = Color(0xFFA0ACC0),
-            outline = baseOutline,
-            outlineVariant = baseOutlineVar,
-            surfaceContainerLowest = baseSurfaceContainerLowest,
-            surfaceContainerLow = baseSurfaceContainerLow,
-            surfaceContainer = baseSurfaceContainer,
-            surfaceContainerHigh = baseSurfaceContainerHigh,
-            surfaceContainerHighest = baseSurfaceContainerHighest
-        )
-
-        AppPalette.NEON_EMERALD -> darkColorScheme(
-            primary = Color(0xFF26E8CB),
-            onPrimary = Color(0xFF00372F),
-            primaryContainer = Color(0xFF0A4A40),
-            onPrimaryContainer = Color(0xFFC4FAF1),
-            secondary = Color(0xFF64FFDA),
-            onSecondary = Color(0xFF00382F),
-            secondaryContainer = Color(0xFF0D443B),
-            onSecondaryContainer = Color(0xFFD6FFF4),
-            tertiary = Color(0xFF4DB6AC),
-            onTertiary = Color(0xFF00332E),
-            error = Color(0xFFFF7B72),
-            onError = Color(0xFF5B0E0A),
-            errorContainer = Color(0xFF4E1B1A),
-            onErrorContainer = Color(0xFFFFDAD6),
-            background = Color(0xFF0B1312),
-            onBackground = Color(0xFFECF7F5),
-            surface = Color(0xFF111C1B),
-            onSurface = Color(0xFFECF7F5),
-            surfaceVariant = Color(0xFF182826),
-            onSurfaceVariant = Color(0xFF9AB8B3),
-            outline = Color(0xFF28413E),
-            outlineVariant = Color(0xFF1D312E)
+            background = Color(0xFF151110),
+            onBackground = Color(0xFFF1DFDD),
+            surface = Color(0xFF151110),
+            onSurface = Color(0xFFF1DFDD),
+            surfaceVariant = Color(0xFF3A2E2C),
+            onSurfaceVariant = Color(0xFFD8C2BF),
+            outline = Color(0xFFA08C8A),
+            outlineVariant = Color(0xFF4E3E3C),
+            surfaceContainer = Color(0xFF151110),
+            surfaceContainerLow = Color(0xFF1B1615),
+            surfaceContainerLowest = Color(0xFF231D1C),
+            surfaceContainerHigh = Color(0xFF2E2625),
+            surfaceContainerHighest = Color(0xFF39302E)
         )
 
         AppPalette.PIXEL_BLUE -> darkColorScheme(
-            primary = Color(0xFF7CB2FF),
-            onPrimary = Color(0xFF082752),
-            primaryContainer = Color(0xFF163561),
-            onPrimaryContainer = Color(0xFFD7E7FF),
-            secondary = Color(0xFF8AB4F8),
-            onSecondary = Color(0xFF092A58),
-            secondaryContainer = Color(0xFF1A3861),
-            onSecondaryContainer = Color(0xFFDAE8FF),
-            tertiary = Color(0xFF66D98B),
-            onTertiary = Color(0xFF063818),
-            error = Color(0xFFFF7B72),
-            onError = Color(0xFF5B0E0A),
-            errorContainer = Color(0xFF4E1B1A),
+            primary = Color(0xFFA9C7FF),
+            onPrimary = Color(0xFF002F65),
+            primaryContainer = Color(0xFF1D437D),
+            onPrimaryContainer = Color(0xFFD6E3FF),
+            secondary = Color(0xFFBEC7DC),
+            onSecondary = Color(0xFF283141),
+            secondaryContainer = Color(0xFF374257),
+            onSecondaryContainer = Color(0xFFDAE2F5),
+            tertiary = Color(0xFFA5D6A7),
+            onTertiary = Color(0xFF0E3816),
+            tertiaryContainer = Color(0xFF1E3A24),
+            onTertiaryContainer = Color(0xFFC8EBC9),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF641917),
             onErrorContainer = Color(0xFFFFDAD6),
-            background = baseBg,
-            onBackground = Color(0xFFF1F5FB),
-            surface = baseSurface,
-            onSurface = Color(0xFFF1F5FB),
-            surfaceVariant = baseSurfaceVar,
-            onSurfaceVariant = Color(0xFFA0ACC0),
-            outline = baseOutline,
-            outlineVariant = baseOutlineVar,
-            surfaceContainerLowest = baseSurfaceContainerLowest,
-            surfaceContainerLow = baseSurfaceContainerLow,
-            surfaceContainer = baseSurfaceContainer,
-            surfaceContainerHigh = baseSurfaceContainerHigh,
-            surfaceContainerHighest = baseSurfaceContainerHighest
+            background = Color(0xFF111318),
+            onBackground = Color(0xFFE2E5EE),
+            surface = Color(0xFF111318),
+            onSurface = Color(0xFFE2E5EE),
+            surfaceVariant = Color(0xFF2B313D),
+            onSurfaceVariant = Color(0xFFC4C7D2),
+            outline = Color(0xFF8E919C),
+            outlineVariant = Color(0xFF3D4350),
+            surfaceContainer = Color(0xFF111318),
+            surfaceContainerLow = Color(0xFF171A21),
+            surfaceContainerLowest = Color(0xFF1E222B),
+            surfaceContainerHigh = Color(0xFF282D38),
+            surfaceContainerHighest = Color(0xFF333946)
         )
 
-        AppPalette.SUNSET_CORAL -> darkColorScheme(
-            primary = Color(0xFFFF7A7A),
-            onPrimary = Color(0xFF5A0A0A),
-            primaryContainer = Color(0xFF5E1B1E),
-            onPrimaryContainer = Color(0xFFFFDADA),
-            secondary = Color(0xFFFF9872),
-            onSecondary = Color(0xFF521807),
-            secondaryContainer = Color(0xFF592313),
-            onSecondaryContainer = Color(0xFFFFDFD3),
-            tertiary = Color(0xFF66D98B),
-            onTertiary = Color(0xFF063818),
-            error = Color(0xFFFF6E6E),
-            onError = Color(0xFF5B0E0A),
-            errorContainer = Color(0xFF4E1B1A),
+        AppPalette.GOOGLE_RAINBOW -> darkColorScheme(
+            primary = Color(0xFFABC7FF),
+            onPrimary = Color(0xFF002F65),
+            primaryContainer = Color(0xFF1E427A),
+            onPrimaryContainer = Color(0xFFD7E3FF),
+            secondary = Color(0xFFC8C2E8),
+            onSecondary = Color(0xFF2F2A4A),
+            secondaryContainer = Color(0xFF3F395E),
+            onSecondaryContainer = Color(0xFFE4DFFB),
+            tertiary = Color(0xFFA5D6A7),
+            onTertiary = Color(0xFF0E3816),
+            tertiaryContainer = Color(0xFF1E3A24),
+            onTertiaryContainer = Color(0xFFC8EBC9),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF641917),
             onErrorContainer = Color(0xFFFFDAD6),
-            background = Color(0xFF140F10),
-            onBackground = Color(0xFFFAF2F2),
-            surface = Color(0xFF1D1517),
-            onSurface = Color(0xFFFAF2F2),
-            surfaceVariant = Color(0xFF291E20),
-            onSurfaceVariant = Color(0xFFC2A8AB),
-            outline = Color(0xFF453235),
-            outlineVariant = Color(0xFF332426)
+            background = Color(0xFF111318),
+            onBackground = Color(0xFFE3E5EE),
+            surface = Color(0xFF111318),
+            onSurface = Color(0xFFE3E5EE),
+            surfaceVariant = Color(0xFF2C313E),
+            onSurfaceVariant = Color(0xFFC5C8D3),
+            outline = Color(0xFF8F929E),
+            outlineVariant = Color(0xFF3E4452),
+            surfaceContainer = Color(0xFF111318),
+            surfaceContainerLow = Color(0xFF171A21),
+            surfaceContainerLowest = Color(0xFF1E222B),
+            surfaceContainerHigh = Color(0xFF282D38),
+            surfaceContainerHighest = Color(0xFF333946)
+        )
+
+        AppPalette.NEON_EMERALD -> darkColorScheme(
+            primary = Color(0xFF7FDCC9),
+            onPrimary = Color(0xFF003730),
+            primaryContainer = Color(0xFF0A4F45),
+            onPrimaryContainer = Color(0xFFBBEFE5),
+            secondary = Color(0xFFB1CCC5),
+            onSecondary = Color(0xFF1D3530),
+            secondaryContainer = Color(0xFF2F4943),
+            onSecondaryContainer = Color(0xFFCDE8E1),
+            tertiary = Color(0xFFA5D6A7),
+            onTertiary = Color(0xFF0E3816),
+            tertiaryContainer = Color(0xFF1E3A24),
+            onTertiaryContainer = Color(0xFFC8EBC9),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF641917),
+            onErrorContainer = Color(0xFFFFDAD6),
+            background = Color(0xFF0E1413),
+            onBackground = Color(0xFFDEE6E3),
+            surface = Color(0xFF0E1413),
+            onSurface = Color(0xFFDEE6E3),
+            surfaceVariant = Color(0xFF273431),
+            onSurfaceVariant = Color(0xFFBEC9C5),
+            outline = Color(0xFF899390),
+            outlineVariant = Color(0xFF384744),
+            surfaceContainer = Color(0xFF0E1413),
+            surfaceContainerLow = Color(0xFF141C1A),
+            surfaceContainerLowest = Color(0xFF1A2422),
+            surfaceContainerHigh = Color(0xFF232F2D),
+            surfaceContainerHighest = Color(0xFF2D3A37)
         )
 
         AppPalette.ROYAL_AMETHYST -> darkColorScheme(
-            primary = Color(0xFFB394FF),
-            onPrimary = Color(0xFF280D6B),
-            primaryContainer = Color(0xFF361F78),
-            onPrimaryContainer = Color(0xFFE9DFFF),
-            secondary = Color(0xFFC9B3FF),
-            onSecondary = Color(0xFF2D1175),
-            secondaryContainer = Color(0xFF3B2480),
-            onSecondaryContainer = Color(0xFFF0E8FF),
-            tertiary = Color(0xFF38E5CC),
-            onTertiary = Color(0xFF00372F),
-            error = Color(0xFFFF7B72),
-            onError = Color(0xFF5B0E0A),
-            errorContainer = Color(0xFF4E1B1A),
+            primary = Color(0xFFCDBEFF),
+            onPrimary = Color(0xFF371777),
+            primaryContainer = Color(0xFF492E89),
+            onPrimaryContainer = Color(0xFFE9DDFF),
+            secondary = Color(0xFFCBC2DC),
+            onSecondary = Color(0xFF332D41),
+            secondaryContainer = Color(0xFF453E56),
+            onSecondaryContainer = Color(0xFFE7DFF5),
+            tertiary = Color(0xFFA5D6A7),
+            onTertiary = Color(0xFF0E3816),
+            tertiaryContainer = Color(0xFF1E3A24),
+            onTertiaryContainer = Color(0xFFC8EBC9),
+            error = Color(0xFFFFB4AB),
+            onError = Color(0xFF690005),
+            errorContainer = Color(0xFF641917),
             onErrorContainer = Color(0xFFFFDAD6),
-            background = Color(0xFF100E19),
-            onBackground = Color(0xFFF3F0FC),
-            surface = Color(0xFF181426),
-            onSurface = Color(0xFFF3F0FC),
-            surfaceVariant = Color(0xFF221D35),
-            onSurfaceVariant = Color(0xFFACA5C7),
-            outline = Color(0xFF393254),
-            outlineVariant = Color(0xFF2A2440)
+            background = Color(0xFF131118),
+            onBackground = Color(0xFFE6E1ED),
+            surface = Color(0xFF131118),
+            onSurface = Color(0xFFE6E1ED),
+            surfaceVariant = Color(0xFF302B3B),
+            onSurfaceVariant = Color(0xFFCBC4D5),
+            outline = Color(0xFF948E9F),
+            outlineVariant = Color(0xFF453F52),
+            surfaceContainer = Color(0xFF131118),
+            surfaceContainerLow = Color(0xFF1A1721),
+            surfaceContainerLowest = Color(0xFF221E2B),
+            surfaceContainerHigh = Color(0xFF2D2838),
+            surfaceContainerHighest = Color(0xFF383245)
         )
 
         AppPalette.DYNAMIC_MATERIAL_YOU -> buildDarkPaletteScheme(AppPalette.PIXEL_BLUE)
     }
 }
 
+/**
+ * Normalizes Android 12+ Dynamic Material You schemes so the exact same surface token contract
+ * (canvas = surfaceContainer, cards = surfaceContainerLowest, bento tiles = surfaceContainerLow)
+ * yields crisp elevated card contrast in both Light and Dark modes.
+ */
+private fun normalizeDynamicScheme(raw: ColorScheme, isDark: Boolean): ColorScheme {
+    return if (isDark) {
+        raw.copy(
+            background = raw.surface,
+            surfaceContainer = raw.surface,
+            surfaceContainerLow = raw.surfaceContainerLow,
+            surfaceContainerLowest = raw.surfaceContainerHigh,
+            surfaceContainerHigh = raw.surfaceContainerHighest
+        )
+    } else {
+        raw.copy(
+            background = raw.surfaceContainer,
+            surface = raw.surfaceContainer
+        )
+    }
+}
+
+private fun applyPureBlackOled(scheme: ColorScheme): ColorScheme {
+    return scheme.copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceContainer = Color.Black,
+        surfaceContainerLowest = Color(0xFF121212),
+        surfaceContainerLow = Color(0xFF0E0E10),
+        surfaceContainerHigh = Color(0xFF1B1B1F),
+        surfaceContainerHighest = Color(0xFF242429),
+        outlineVariant = Color(0xFF2C2C32)
+    )
+}
+
 private fun accentGradientFor(palette: AppPalette, scheme: ColorScheme): List<Color> {
     return when (palette) {
         AppPalette.GOOGLE_RAINBOW -> GoogleRainbowColors
-        AppPalette.NEON_EMERALD -> listOf(Color(0xFF00BFA5), Color(0xFF00E5C4), Color(0xFF00897B), Color(0xFF00BFA5))
-        AppPalette.PIXEL_BLUE -> listOf(Color(0xFF1A73E8), Color(0xFF4285F4), Color(0xFF669DF6), Color(0xFF1A73E8))
-        AppPalette.SUNSET_CORAL -> listOf(Color(0xFFFF5252), Color(0xFFFF7043), Color(0xFFFF8A65), Color(0xFFFF5252))
-        AppPalette.ROYAL_AMETHYST -> listOf(Color(0xFF7C4DFF), Color(0xFFA142F4), Color(0xFF536DFE), Color(0xFF7C4DFF))
+        AppPalette.NEON_EMERALD -> listOf(scheme.primary, scheme.secondary, scheme.primaryContainer, scheme.primary)
+        AppPalette.PIXEL_BLUE -> listOf(scheme.primary, scheme.secondary, scheme.primaryContainer, scheme.primary)
+        AppPalette.SUNSET_CORAL -> listOf(scheme.primary, scheme.secondary, scheme.primaryContainer, scheme.primary)
+        AppPalette.ROYAL_AMETHYST -> listOf(scheme.primary, scheme.secondary, scheme.primaryContainer, scheme.primary)
         AppPalette.DYNAMIC_MATERIAL_YOU -> listOf(scheme.primary, scheme.secondary, scheme.tertiary, scheme.primary)
     }
 }
 
 @Composable
-private fun animateColor(target: Color): Color {
+private fun animateThemeColor(target: Color): Color {
     return animateColorAsState(
         targetValue = target,
-        animationSpec = tween(durationMillis = 360),
-        label = "themeColorCrossfade"
+        animationSpec = ExpressiveColorEffectsSpring,
+        label = "themeColorEffectsSpring"
     ).value
 }
 
@@ -515,65 +601,85 @@ fun NotiVaultTheme(
 ) {
     val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
-   val isPureBlack = settings.themeMode == ThemeMode.PURE_BLACK
     val isDark = when (settings.themeMode) {
         ThemeMode.LIGHT -> false
-        ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
+        ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> systemDark
     }
+    val isPureBlackActive = isDark && settings.isPureBlack
 
     val rawScheme = when {
         settings.palette == AppPalette.DYNAMIC_MATERIAL_YOU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            val dynamic = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            normalizeDynamicScheme(dynamic, isDark)
         }
         isDark -> buildDarkPaletteScheme(settings.palette)
         else -> buildLightPaletteScheme(settings.palette)
     }
 
-    val baseScheme = if (isPureBlack) rawScheme.copy(background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF0E0E10), surfaceContainer = Color(0xFF141418), surfaceContainerHigh = Color(0xFF1C1C22), surfaceContainerHighest = Color(0xFF24242C)) else rawScheme
-    // Live instant color-crossfade animation across all key tokens
+    val baseScheme = if (isPureBlackActive) applyPureBlackOled(rawScheme) else rawScheme
+
+    // Live smooth liquid color transitions across all M3 tokens using no-bounce Effects Spring
     val animatedScheme = baseScheme.copy(
-        primary = animateColor(baseScheme.primary),
-        onPrimary = animateColor(baseScheme.onPrimary),
-        primaryContainer = animateColor(baseScheme.primaryContainer),
-        onPrimaryContainer = animateColor(baseScheme.onPrimaryContainer),
-        secondary = animateColor(baseScheme.secondary),
-        onSecondary = animateColor(baseScheme.onSecondary),
-        secondaryContainer = animateColor(baseScheme.secondaryContainer),
-        onSecondaryContainer = animateColor(baseScheme.onSecondaryContainer),
-        tertiary = animateColor(baseScheme.tertiary),
-        onTertiary = animateColor(baseScheme.onTertiary),
-        tertiaryContainer = animateColor(baseScheme.tertiaryContainer),
-        onTertiaryContainer = animateColor(baseScheme.onTertiaryContainer),
-        error = animateColor(baseScheme.error),
-        onError = animateColor(baseScheme.onError),
-        errorContainer = animateColor(baseScheme.errorContainer),
-        onErrorContainer = animateColor(baseScheme.onErrorContainer),
-        background = animateColor(baseScheme.background),
-        onBackground = animateColor(baseScheme.onBackground),
-        surface = animateColor(baseScheme.surface),
-        onSurface = animateColor(baseScheme.onSurface),
-        surfaceVariant = animateColor(baseScheme.surfaceVariant),
-        onSurfaceVariant = animateColor(baseScheme.onSurfaceVariant),
-        outline = animateColor(baseScheme.outline),
-        outlineVariant = animateColor(baseScheme.outlineVariant),
-        surfaceContainerLowest = animateColor(baseScheme.surfaceContainerLowest),
-        surfaceContainerLow = animateColor(baseScheme.surfaceContainerLow),
-        surfaceContainer = animateColor(baseScheme.surfaceContainer),
-        surfaceContainerHigh = animateColor(baseScheme.surfaceContainerHigh),
-        surfaceContainerHighest = animateColor(baseScheme.surfaceContainerHighest)
+        primary = animateThemeColor(baseScheme.primary),
+        onPrimary = animateThemeColor(baseScheme.onPrimary),
+        primaryContainer = animateThemeColor(baseScheme.primaryContainer),
+        onPrimaryContainer = animateThemeColor(baseScheme.onPrimaryContainer),
+        secondary = animateThemeColor(baseScheme.secondary),
+        onSecondary = animateThemeColor(baseScheme.onSecondary),
+        secondaryContainer = animateThemeColor(baseScheme.secondaryContainer),
+        onSecondaryContainer = animateThemeColor(baseScheme.onSecondaryContainer),
+        tertiary = animateThemeColor(baseScheme.tertiary),
+        onTertiary = animateThemeColor(baseScheme.onTertiary),
+        tertiaryContainer = animateThemeColor(baseScheme.tertiaryContainer),
+        onTertiaryContainer = animateThemeColor(baseScheme.onTertiaryContainer),
+        error = animateThemeColor(baseScheme.error),
+        onError = animateThemeColor(baseScheme.onError),
+        errorContainer = animateThemeColor(baseScheme.errorContainer),
+        onErrorContainer = animateThemeColor(baseScheme.onErrorContainer),
+        background = animateThemeColor(baseScheme.background),
+        onBackground = animateThemeColor(baseScheme.onBackground),
+        surface = animateThemeColor(baseScheme.surface),
+        onSurface = animateThemeColor(baseScheme.onSurface),
+        surfaceVariant = animateThemeColor(baseScheme.surfaceVariant),
+        onSurfaceVariant = animateThemeColor(baseScheme.onSurfaceVariant),
+        outline = animateThemeColor(baseScheme.outline),
+        outlineVariant = animateThemeColor(baseScheme.outlineVariant),
+        surfaceContainerLowest = animateThemeColor(baseScheme.surfaceContainerLowest),
+        surfaceContainerLow = animateThemeColor(baseScheme.surfaceContainerLow),
+        surfaceContainer = animateThemeColor(baseScheme.surfaceContainer),
+        surfaceContainerHigh = animateThemeColor(baseScheme.surfaceContainerHigh),
+        surfaceContainerHighest = animateThemeColor(baseScheme.surfaceContainerHighest)
     )
+
+    val targetSuccessContainer = if (isDark) Color(0xFF1E3A24) else Color(0xFFD8EBD5)
+    val targetOnSuccessContainer = if (isDark) Color(0xFFA5D6A7) else Color(0xFF14451D)
+    val targetWarningContainer = if (isDark) Color(0xFF463208) else Color(0xFFFFEBC2)
+    val targetOnWarningContainer = if (isDark) Color(0xFFFFD88A) else Color(0xFF5D4000)
+    val targetDeletedCardSurface = if (isDark) {
+        if (isPureBlackActive) Color(0xFF1D1212) else Color(0xFF2B1C1B)
+    } else {
+        Color(0xFFFFF5F4)
+    }
+    val targetBubbleSurface = if (isDark) {
+        animatedScheme.surfaceContainerHigh
+    } else {
+        animatedScheme.surfaceContainer
+    }
 
     val accentTokens = NotiVaultAccentTokens(
         palette = settings.palette,
         isDark = isDark,
+        isPureBlack = isPureBlackActive,
         isRainbow = settings.palette == AppPalette.GOOGLE_RAINBOW,
         accentGradient = accentGradientFor(settings.palette, animatedScheme),
-        softSurface = animatedScheme.surfaceContainer,
-        cardBackground = animatedScheme.surfaceContainerLow,
-        deletedCardBackground = animateColor(if (isDark) animatedScheme.errorContainer.copy(alpha = 0.34f) else animatedScheme.errorContainer.copy(alpha = 0.42f)),
-        bubbleBackground = animatedScheme.surfaceContainerHigh,
-        pillShadowColor = if (isDark) Color(0x55000000) else Color(0x16000000)
+        successContainer = animateThemeColor(targetSuccessContainer),
+        onSuccessContainer = animateThemeColor(targetOnSuccessContainer),
+        photosAccent = animateThemeColor(targetOnSuccessContainer),
+        warningContainer = animateThemeColor(targetWarningContainer),
+        onWarningContainer = animateThemeColor(targetOnWarningContainer),
+        deletedCardSurface = animateThemeColor(targetDeletedCardSurface),
+        bubbleSurface = targetBubbleSurface
     )
 
     CompositionLocalProvider(LocalNotiVaultAccent provides accentTokens) {

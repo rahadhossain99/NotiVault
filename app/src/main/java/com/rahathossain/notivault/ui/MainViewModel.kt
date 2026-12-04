@@ -110,6 +110,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         themeRepo.setThemeMode(mode)
     }
 
+    fun setPureBlack(enabled: Boolean) {
+        themeRepo.setPureBlack(enabled)
+    }
+
     /**
      * Soft-deletes from DB immediately (without wiping image files yet) so Undo can cleanly restore
      * both records and their photo attachments. Call finalizeDeletedImageCleanup() once Snackbar expires.

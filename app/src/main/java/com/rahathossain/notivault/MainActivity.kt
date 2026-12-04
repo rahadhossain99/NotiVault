@@ -8,8 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahathossain.notivault.data.ThemeMode
 import com.rahathossain.notivault.data.ThemePreferencesRepository
 import com.rahathossain.notivault.ui.NotiVaultApp
@@ -27,11 +27,11 @@ class MainActivity : ComponentActivity() {
         )
 
         setContent {
-            val settings by themeRepo.settings.collectAsState()
+            val settings by themeRepo.settings.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val isDark = when (settings.themeMode) {
                 ThemeMode.LIGHT -> false
-                ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
+                ThemeMode.DARK -> true
                 ThemeMode.SYSTEM -> systemDark
             }
 
