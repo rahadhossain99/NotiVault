@@ -422,10 +422,12 @@ fun ExpressiveCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = LocalNotiVaultAccent.current.cardBackground,
-    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
+    borderColor: Color = Color.Transparent,
     useRainbowBorder: Boolean = false,
     restCorner: Dp = 22.dp,
     pressedCorner: Dp = 15.dp,
+    topCorner: Dp = restCorner,
+    bottomCorner: Dp = restCorner,
     content: @Composable BoxScope.() -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -444,16 +446,8 @@ fun ExpressiveCard(
         label = "cardCorner"
     )
 
-    val shape = RoundedCornerShape(corner)
-    val borderMod = if (useRainbowBorder && accent.isRainbow) {
-        Modifier.border(
-            width = 1.25.dp,
-            brush = Brush.linearGradient(GoogleRainbowColors.map { it.copy(alpha = 0.55f) }),
-            shape = shape
-        )
-    } else {
-        Modifier.border(BorderStroke(1.dp, borderColor), shape = shape)
-    }
+    val shape = RoundedCornerShape(topStart = if (isPressed) pressedCorner else topCorner, topEnd = if (isPressed) pressedCorner else topCorner, bottomStart = if (isPressed) pressedCorner else bottomCorner, bottomEnd = if (isPressed) pressedCorner else bottomCorner)
+    val borderMod = if (borderColor != Color.Transparent) Modifier.border(BorderStroke(1.dp, borderColor), shape = shape) else Modifier
 
     Surface(
         modifier = modifier
@@ -510,32 +504,10 @@ fun FloatingPillBottomBar(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 16.dp,
-                    shape = RoundedCornerShape(32.dp),
-                    ambientColor = accent.pillShadowColor,
-                    spotColor = accent.pillShadowColor
-                )
-                .border(
-                    width = 1.dp,
-                    brush = if (accent.isRainbow) {
-                        Brush.horizontalGradient(
-                            GoogleRainbowColors.map { it.copy(alpha = if (accent.isDark) 0.42f else 0.30f) }
-                        )
-                    } else {
-                        Brush.horizontalGradient(
-                            listOf(
-                                MaterialTheme.colorScheme.outlineVariant,
-                                MaterialTheme.colorScheme.outlineVariant
-                            )
-                        )
-                    },
-                    shape = RoundedCornerShape(32.dp)
-                ),
+                .fillMaxWidth(),
             shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 0.dp
+            tonalElevation = 3.dp
         ) {
             Row(
                 modifier = Modifier
@@ -585,23 +557,7 @@ fun FloatingPillBottomBar(
                         label = "navIndicatorBg"
                     )
 
-                    val pillBorderMod = if (selected && accent.isRainbow && !item.isDestructiveAccent) {
-                        Modifier.border(
-                            width = 1.25.dp,
-                            brush = Brush.linearGradient(GoogleRainbowColors.map { it.copy(alpha = 0.70f) }),
-                            shape = RoundedCornerShape(pillCorner)
-                        )
-                    } else if (selected && item.isDestructiveAccent) {
-                        Modifier.border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.35f),
-                            shape = RoundedCornerShape(pillCorner)
-                        )
-                    } else {
-                        Modifier
-                    }
-
-                    Box(
+                        Box(
                         modifier = Modifier
                             .weight(1f)
                             .graphicsLayer {
@@ -610,7 +566,6 @@ fun FloatingPillBottomBar(
                             }
                             .clip(RoundedCornerShape(pillCorner))
                             .background(indicatorBg, RoundedCornerShape(pillCorner))
-                            .then(pillBorderMod)
                             .clickable(
                                 interactionSource = interactionSource,
                                 indication = null
