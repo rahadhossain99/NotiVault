@@ -178,7 +178,7 @@ fun GroupedNotificationCard(
         } else {
             MaterialTheme.colorScheme.outlineVariant
         },
-        useRainbowBorder = !isFlaggedDeleted && (isMultiMessage || group.hasPhoto)
+        useRainbowBorder = false
     ) {
         Row(
             modifier = Modifier
