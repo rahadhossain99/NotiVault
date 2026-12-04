@@ -232,73 +232,28 @@ fun NotiVaultApp(vm: MainViewModel = viewModel()) {
                 } else {
                     TopAppBar(
                         title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                // Animated Rainbow Shimmer Top Emblem
-                                Box(
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(13.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer) ,
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.NotificationsActive,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(21.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Text(
-                                            text = when (selectedTab) {
-                                                0 -> "NotiVault"
-                                                1 -> "Deleted Messages"
-                                                2 -> "Apps"
-                                                else -> "Settings"
-                                            },
-                                            style = MaterialTheme.typography.titleLarge,
-                                            color = MaterialTheme.colorScheme.onBackground
-                                        )
-                                        if (selectedTab == 0) {
-                                            Surface(
-                                                shape = RoundedCornerShape(8.dp),
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                modifier = if (accent.isRainbow) {
-                                                    Modifier.border(
-                                                        width = 1.dp,
-                                                        brush = Brush.horizontalGradient(GoogleRainbowColors),
-                                                        shape = RoundedCornerShape(8.dp)
-                                                    )
-                                                } else {
-                                                    Modifier
-                                                }
-                                            ) {
-                                                Text(
-                                                    text = "v3",
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.ExtraBold,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                    if (selectedTab == 0) {
-                                        Text(
-                                            text = "$totalCount saved • $deletedCount deleted • $photoCount photos",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
+                        Column {
+                            Text(
+                                text = when (selectedTab) {
+                                    0 -> "NotiVault"
+                                    1 -> "Deleted Messages"
+                                    2 -> "Apps"
+                                    else -> "Settings"
+                                },
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            if (selectedTab == 0) {
+                                Text(
+                                    text = "$totalCount saved • $deletedCount deleted • $photoCount photos",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                )
                             }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background,
                             titleContentColor = MaterialTheme.colorScheme.onBackground
                         )
