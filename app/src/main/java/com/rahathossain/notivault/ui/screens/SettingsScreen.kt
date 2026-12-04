@@ -124,7 +124,7 @@ fun SettingsScreen(
                         Text(
                             text = "Vault Overview",
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                     }
@@ -157,10 +157,9 @@ fun SettingsScreen(
         item {
             Surface(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp)),
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                color = accent.cardBackground
+                color = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -185,7 +184,7 @@ fun SettingsScreen(
                             Text(
                                 text = "Color Palette Studio",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
@@ -264,12 +263,23 @@ fun SettingsScreen(
             }
         }
 
-        // 3. Notification Access
+        // 3. System & Permissions
         item {
-            ExpressiveCard(
-                onClick = onOpenNotificationAccess,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+            Column {
+                Text(
+                    "System & Permissions",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 6.dp, bottom = 8.dp)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ExpressiveCard(
+                        onClick = onOpenNotificationAccess,
+                        modifier = Modifier.fillMaxWidth(),
+                        topCorner = 24.dp,
+                        bottomCorner = 6.dp
+                    ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -319,14 +329,12 @@ fun SettingsScreen(
                     )
                 }
             }
-        }
-
-        // 4. Battery Optimization
-        item {
-            ExpressiveCard(
-                onClick = onOpenBatterySettings,
-                modifier = Modifier.fillMaxWidth()
-            ) {
+                    ExpressiveCard(
+                        onClick = onOpenBatterySettings,
+                        modifier = Modifier.fillMaxWidth(),
+                        topCorner = 6.dp,
+                        bottomCorner = 24.dp
+                    ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -376,6 +384,8 @@ fun SettingsScreen(
                 )
             }
             }
+                }
+            }
         }
 
         // 5. Clear All History
@@ -383,7 +393,7 @@ fun SettingsScreen(
             ExpressiveCard(
                 onClick = { showClearDialog = true },
                 modifier = Modifier.fillMaxWidth(),
-                borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.25f)
+                borderColor = Color.Transparent
             ) {
                 Row(
                     modifier = Modifier
@@ -469,7 +479,7 @@ fun SettingsScreen(
                         Text(
                             text = "রাহাত হোসেন (Rahat Hossain)",
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
@@ -497,7 +507,7 @@ fun SettingsScreen(
             title = {
                 Text(
                     text = "Clear all history?",
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
             },
@@ -533,7 +543,7 @@ private fun StatMetricColumn(value: String, label: String, color: Color) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.SemiBold,
             color = color
         )
         Text(
@@ -566,7 +576,7 @@ private fun PaletteSwatchCard(
         label = "swatchCorner"
     )
     val bg by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
         animationSpec = tween(220),
         label = "swatchBg"
     )
@@ -594,20 +604,15 @@ private fun PaletteSwatchCard(
                 scaleY = scale
             }
             .clip(RoundedCornerShape(corner))
-            .border(
-                width = if (selected) 1.75.dp else 1.dp,
-                brush = if (selected && palette == AppPalette.GOOGLE_RAINBOW) {
-                    Brush.linearGradient(GoogleRainbowColors)
-                } else {
-                    Brush.linearGradient(
-                        listOf(
-                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            .then(
+                    if (selected) {
+                        Modifier.border(
+                            width = 1.5.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(corner)
                         )
-                    )
-                },
-                shape = RoundedCornerShape(corner)
-            )
+                    } else Modifier
+                )
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
