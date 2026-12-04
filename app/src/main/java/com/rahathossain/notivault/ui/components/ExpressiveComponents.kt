@@ -1,4 +1,5 @@
 package com.rahathossain.notivault.ui.components
+import androidx.compose.runtime.LaunchedEffect
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -481,6 +482,7 @@ data class NavDestinationItem(
     val index: Int,
     val label: String,
     val icon: ImageVector,
+    val unselectedIcon: ImageVector = icon,
     val badgeCount: Int = 0,
     val isDestructiveAccent: Boolean = false
 )
@@ -532,7 +534,7 @@ fun FloatingPillBottomBar(
                     shape = RoundedCornerShape(32.dp)
                 ),
             shape = RoundedCornerShape(32.dp),
-            color = if (accent.isDark) Color(0xFF171D28) else Color.White,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 0.dp
         ) {
             Row(
@@ -565,8 +567,8 @@ fun FloatingPillBottomBar(
 
                     val activeTint by animateColorAsState(
                         targetValue = when {
-                            selected && item.isDestructiveAccent -> MaterialTheme.colorScheme.error
-                            selected -> MaterialTheme.colorScheme.primary
+                            selected && item.isDestructiveAccent -> MaterialTheme.colorScheme.onErrorContainer
+                            selected -> MaterialTheme.colorScheme.onSecondaryContainer
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         animationSpec = tween(220),
@@ -576,7 +578,7 @@ fun FloatingPillBottomBar(
                     val indicatorBg by animateColorAsState(
                         targetValue = when {
                             selected && item.isDestructiveAccent -> MaterialTheme.colorScheme.errorContainer
-                            selected -> MaterialTheme.colorScheme.primaryContainer
+                            selected -> MaterialTheme.colorScheme.secondaryContainer
                             else -> Color.Transparent
                         },
                         animationSpec = tween(250),
@@ -641,7 +643,7 @@ fun FloatingPillBottomBar(
                                 }
                             ) {
                                 Icon(
-                                    imageVector = item.icon,
+                                    imageVector = if (selected) item.icon else item.unselectedIcon,
                                     contentDescription = item.label,
                                     tint = activeTint,
                                     modifier = Modifier
@@ -680,8 +682,11 @@ fun SwipeableActionCard(
     content: @Composable () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
+    val latestProgress = remember { floatArrayOf(0f) }
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
+            if (value == SwipeToDismissBoxValue.Settled) return@rememberSwipeToDismissBoxState true
+            if (latestProgress[0] < 0.44f || latestProgress[0] >= 1.0f) return@rememberSwipeToDismissBoxState false
             when (value) {
                 SwipeToDismissBoxValue.StartToEnd -> {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -696,9 +701,22 @@ fun SwipeableActionCard(
                 SwipeToDismissBoxValue.Settled -> false
             }
         },
-        positionalThreshold = { totalDistance -> totalDistance * 0.28f }
+        positionalThreshold = { totalDistance -> totalDistance * 0.54f }
     )
-
+    
+val dragProgress = dismissState.progress
+    val dragDirection = dismissState.dismissDirection
+    if (dragDirection != SwipeToDismissBoxValue.Settled && dragProgress > 0f && dragProgress < 1f) {
+        latestProgress[0] = dragProgress
+        } else if (dragDirection == SwipeToDismissBoxValue.Settled) {
+        latestProgress[0] = 0f
+    }
+    val isArmed = dragDirection != SwipeToDismissBoxValue.Settled && latestProgress[0] >= 0.44f
+    LaunchedEffect(isArmed) {
+        if (isArmed) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
     SwipeToDismissBox(
         state = dismissState,
         modifier = modifier,
@@ -714,7 +732,7 @@ fun SwipeableActionCard(
                 label = "swipeBg"
             )
             val iconScale by animateFloatAsState(
-                targetValue = if (dismissState.targetValue != SwipeToDismissBoxValue.Settled) 1.18f else 0.9f,
+                targetValue = if (isArmed) 1.18f else 0.88f,
                 animationSpec = ExpressiveBouncySpring,
                 label = "swipeIconScale"
             )
@@ -753,7 +771,7 @@ fun SwipeableActionCard(
                                 )
                             }
                             Text(
-                                text = "Copy",
+                                text = if (isArmed) "Release to copy" else "Swipe to copy",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -768,7 +786,7 @@ fun SwipeableActionCard(
                             modifier = Modifier.scale(iconScale)
                         ) {
                             Text(
-                                text = "Delete",
+                                text = if (isArmed) "Release to delete" else "Swipe to delete",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onErrorContainer
