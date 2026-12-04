@@ -95,37 +95,37 @@ val LocalNotiVaultAccent = staticCompositionLocalOf { NotiVaultAccentTokens() }
 
 private val ExpressiveTypography = Typography(
     displaySmall = TextStyle(
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 38.sp,
         letterSpacing = (-0.75).sp
     ),
     headlineMedium = TextStyle(
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 26.sp,
         lineHeight = 32.sp,
         letterSpacing = (-0.5).sp
     ),
     headlineSmall = TextStyle(
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         lineHeight = 28.sp,
         letterSpacing = (-0.35).sp
     ),
     titleLarge = TextStyle(
-        fontWeight = FontWeight.ExtraBold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 21.sp,
         lineHeight = 26.sp,
         letterSpacing = (-0.3).sp
     ),
     titleMedium = TextStyle(
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
         letterSpacing = (-0.15).sp
     ),
     titleSmall = TextStyle(
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.5.sp,
         lineHeight = 20.sp,
         letterSpacing = (-0.1).sp
@@ -187,9 +187,14 @@ private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
             onError = Color(0xFFFFFFFF),
             errorContainer = Color(0xFFFDECEB),
             onErrorContainer = Color(0xFFA81D13),
-            background = Color(0xFFFFFFFF),
+            background = Color(0xFFF6F8FC),
             onBackground = Color(0xFF151922),
-            surface = Color(0xFFFFFFFF),
+            surface = Color(0xFFF6F8FC),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFFFFFFF),
+            surfaceContainer = Color(0xFFEDF1F8),
+            surfaceContainerHigh = Color(0xFFE6ECF5),
+            surfaceContainerHighest = Color(0xFFDFE6F2),
             onSurface = Color(0xFF151922),
             surfaceVariant = Color(0xFFF5F7FB),
             onSurfaceVariant = Color(0xFF5A6270),
@@ -214,9 +219,14 @@ private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
             onError = Color(0xFFFFFFFF),
             errorContainer = Color(0xFFFDECEB),
             onErrorContainer = Color(0xFF9E1C1A),
-            background = Color(0xFFFFFFFF),
+            background = Color(0xFFF4FAF8),
             onBackground = Color(0xFF121A19),
-            surface = Color(0xFFFFFFFF),
+            surface = Color(0xFFF4FAF8),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFFFFFFF),
+            surfaceContainer = Color(0xFFEAF5F2),
+            surfaceContainerHigh = Color(0xFFE1EFEA),
+            surfaceContainerHighest = Color(0xFFD8E8E2),
             onSurface = Color(0xFF121A19),
             surfaceVariant = Color(0xFFF2F9F8),
             onSurfaceVariant = Color(0xFF4E6260),
@@ -241,9 +251,14 @@ private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
             onError = Color(0xFFFFFFFF),
             errorContainer = Color(0xFFFCE8E6),
             onErrorContainer = Color(0xFFA50E0E),
-            background = Color(0xFFFFFFFF),
+            background = Color(0xFFF6F8FC),
             onBackground = Color(0xFF171B22),
-            surface = Color(0xFFFFFFFF),
+            surface = Color(0xFFF6F8FC),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFFFFFFF),
+            surfaceContainer = Color(0xFFEDF1F8),
+            surfaceContainerHigh = Color(0xFFE6ECF5),
+            surfaceContainerHighest = Color(0xFFDFE6F2),
             onSurface = Color(0xFF171B22),
             surfaceVariant = Color(0xFFF5F8FD),
             onSurfaceVariant = Color(0xFF5B6370),
@@ -268,9 +283,14 @@ private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
             onError = Color(0xFFFFFFFF),
             errorContainer = Color(0xFFFCE8E6),
             onErrorContainer = Color(0xFF9A1B1B),
-            background = Color(0xFFFFFFFF),
+            background = Color(0xFFFDF7F6),
             onBackground = Color(0xFF1E1616),
-            surface = Color(0xFFFFFFFF),
+            surface = Color(0xFFFDF7F6),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFFFFFFF),
+            surfaceContainer = Color(0xFFF7ECEA),
+            surfaceContainerHigh = Color(0xFFF1E3E0),
+            surfaceContainerHighest = Color(0xFFEADAD6),
             onSurface = Color(0xFF1E1616),
             surfaceVariant = Color(0xFFFDF6F6),
             onSurfaceVariant = Color(0xFF6D5A5A),
@@ -295,9 +315,14 @@ private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
             onError = Color(0xFFFFFFFF),
             errorContainer = Color(0xFFFCE8E6),
             onErrorContainer = Color(0xFF9E1C1A),
-            background = Color(0xFFFFFFFF),
+            background = Color(0xFFF8F6FD),
             onBackground = Color(0xFF181523),
-            surface = Color(0xFFFFFFFF),
+            surface = Color(0xFFF8F6FD),
+            surfaceContainerLowest = Color(0xFFFFFFFF),
+            surfaceContainerLow = Color(0xFFFFFFFF),
+            surfaceContainer = Color(0xFFEFEBF9),
+            surfaceContainerHigh = Color(0xFFE7E1F5),
+            surfaceContainerHighest = Color(0xFFDFD7F0),
             onSurface = Color(0xFF181523),
             surfaceVariant = Color(0xFFF7F5FD),
             onSurfaceVariant = Color(0xFF605A73),
@@ -310,8 +335,13 @@ private fun buildLightPaletteScheme(palette: AppPalette): ColorScheme {
 }
 
 private fun buildDarkPaletteScheme(palette: AppPalette): ColorScheme {
-    val baseBg = Color(0xFF0E1117)
-    val baseSurface = Color(0xFF141922)
+    val baseBg = Color(0xFF111318)
+    val baseSurface = Color(0xFF111318)
+    val baseSurfaceContainerLowest = Color(0xFF0C0E12)
+    val baseSurfaceContainerLow = Color(0xFF191C22)
+    val baseSurfaceContainer = Color(0xFF1D2026)
+    val baseSurfaceContainerHigh = Color(0xFF272B33)
+    val baseSurfaceContainerHighest = Color(0xFF32363F)
     val baseSurfaceVar = Color(0xFF1C2330)
     val baseOutline = Color(0xFF2D3648)
     val baseOutlineVar = Color(0xFF222A38)
@@ -341,7 +371,12 @@ private fun buildDarkPaletteScheme(palette: AppPalette): ColorScheme {
             surfaceVariant = baseSurfaceVar,
             onSurfaceVariant = Color(0xFFA0ACC0),
             outline = baseOutline,
-            outlineVariant = baseOutlineVar
+            outlineVariant = baseOutlineVar,
+            surfaceContainerLowest = baseSurfaceContainerLowest,
+            surfaceContainerLow = baseSurfaceContainerLow,
+            surfaceContainer = baseSurfaceContainer,
+            surfaceContainerHigh = baseSurfaceContainerHigh,
+            surfaceContainerHighest = baseSurfaceContainerHighest
         )
 
         AppPalette.NEON_EMERALD -> darkColorScheme(
@@ -391,7 +426,12 @@ private fun buildDarkPaletteScheme(palette: AppPalette): ColorScheme {
             surfaceVariant = baseSurfaceVar,
             onSurfaceVariant = Color(0xFFA0ACC0),
             outline = baseOutline,
-            outlineVariant = baseOutlineVar
+            outlineVariant = baseOutlineVar,
+            surfaceContainerLowest = baseSurfaceContainerLowest,
+            surfaceContainerLow = baseSurfaceContainerLow,
+            surfaceContainer = baseSurfaceContainer,
+            surfaceContainerHigh = baseSurfaceContainerHigh,
+            surfaceContainerHighest = baseSurfaceContainerHighest
         )
 
         AppPalette.SUNSET_CORAL -> darkColorScheme(
