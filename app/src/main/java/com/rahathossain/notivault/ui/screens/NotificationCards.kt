@@ -109,19 +109,11 @@ fun GroupedNotificationList(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 4.dp, height = 14.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.verticalGradient(LocalNotiVaultAccent.current.accentGradient)
-                            )
-                    )
                     Text(
                         text = dateLabel,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onBackground
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -173,11 +165,7 @@ fun GroupedNotificationCard(
                 )
             ),
         containerColor = if (isFlaggedDeleted) accent.deletedCardBackground else accent.cardBackground,
-        borderColor = if (isFlaggedDeleted) {
-            MaterialTheme.colorScheme.error.copy(alpha = 0.40f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        },
+        borderColor = Color.Transparent,
         useRainbowBorder = false
     ) {
         Row(
@@ -239,8 +227,8 @@ fun GroupedNotificationCard(
                 // Title / Sender
                 Text(
                     text = group.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -470,12 +458,8 @@ fun AppIconAvatar(
         modifier = Modifier
             .size(size)
             .clip(RoundedCornerShape(14.dp))
-            .border(
-                width = 1.6.dp,
-                brush = Brush.linearGradient(ringColors.map { it.copy(alpha = if (accent.isDark) 0.72f else 0.58f) }),
-                shape = RoundedCornerShape(14.dp)
-            )
-            .padding(2.5.dp),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(3.dp),
         contentAlignment = Alignment.Center
     ) {
         if (icon != null) {
