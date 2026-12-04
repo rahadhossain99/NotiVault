@@ -47,6 +47,10 @@ import androidx.compose.material.icons.filled.Photo
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.AutoDelete
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -177,10 +181,10 @@ fun NotiVaultApp(vm: MainViewModel = viewModel()) {
 
     val navItems = remember(deletedCount) {
         listOf(
-            NavDestinationItem(0, "All", Icons.Filled.Notifications),
-            NavDestinationItem(1, "Deleted", Icons.Filled.AutoDelete, badgeCount = deletedCount, isDestructiveAccent = true),
-            NavDestinationItem(2, "Apps", Icons.Filled.Apps),
-            NavDestinationItem(3, "Settings", Icons.Filled.Settings)
+            NavDestinationItem(0, "All", Icons.Filled.Notifications, unselectedIcon = Icons.Outlined.Notifications),
+            NavDestinationItem(1, "Deleted", Icons.Filled.AutoDelete, unselectedIcon = Icons.Outlined.AutoDelete, badgeCount = deletedCount, isDestructiveAccent = true),
+            NavDestinationItem(2, "Apps", Icons.Filled.Apps, unselectedIcon = Icons.Outlined.Apps),
+            NavDestinationItem(3, "Settings", Icons.Filled.Settings, unselectedIcon = Icons.Outlined.Settings)
         )
     }
 
@@ -234,12 +238,7 @@ fun NotiVaultApp(vm: MainViewModel = viewModel()) {
                                     modifier = Modifier
                                         .size(38.dp)
                                         .clip(RoundedCornerShape(13.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer)
-                                        .animatedRainbowBorder(
-                                            cornerRadius = 13.dp,
-                                            strokeWidth = 2.dp,
-                                            alpha = 0.92f
-                                        ),
+                                        .background(MaterialTheme.colorScheme.primaryContainer) ,
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
