@@ -30,12 +30,14 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SettingsBrightness
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -104,15 +106,9 @@ fun SettingsScreen(
         // 1. Live Rainbow Shimmer Stats Hero Card
         item {
             Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animatedRainbowBorder(
-                        cornerRadius = 26.dp,
-                        strokeWidth = 2.dp,
-                        alpha = 0.85f
-                    ),
-                shape = RoundedCornerShape(26.dp),
-                color = accent.softSurface
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(
@@ -236,6 +232,13 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         ThemeModePill(
+                            label = "System",
+                            icon = Icons.Filled.SettingsBrightness,
+                            selected = themeSettings.themeMode == ThemeMode.SYSTEM,
+                            onClick = { onSelectThemeMode(ThemeMode.SYSTEM) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        ThemeModePill(
                             label = "Light",
                             icon = Icons.Filled.LightMode,
                             selected = themeSettings.themeMode == ThemeMode.LIGHT,
@@ -250,10 +253,10 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f)
                         )
                         ThemeModePill(
-                            label = "System",
-                            icon = Icons.Filled.SettingsBrightness,
-                            selected = themeSettings.themeMode == ThemeMode.SYSTEM,
-                            onClick = { onSelectThemeMode(ThemeMode.SYSTEM) },
+                            label = "Black",
+                            icon = Icons.Filled.Contrast,
+                            selected = themeSettings.themeMode == ThemeMode.PURE_BLACK,
+                            onClick = { onSelectThemeMode(ThemeMode.PURE_BLACK) },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -273,12 +276,23 @@ fun SettingsScreen(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = if (hasNotificationAccess) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = if (hasNotificationAccess) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(28.dp)
-                    )
+                    Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (hasNotificationAccess) MaterialTheme.colorScheme.tertiaryContainer
+                                    else MaterialTheme.colorScheme.errorContainer
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (hasNotificationAccess) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                                contentDescription = null,
+                                tint = if (hasNotificationAccess) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -297,6 +311,12 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -313,12 +333,23 @@ fun SettingsScreen(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.BatteryChargingFull,
-                        contentDescription = null,
-                        tint = if (isIgnoringBattery) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
-                    )
+                    Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (isIgnoringBattery) MaterialTheme.colorScheme.tertiaryContainer
+                                    else MaterialTheme.colorScheme.primaryContainer
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.BatteryChargingFull,
+                                contentDescription = null,
+                                tint = if (isIgnoringBattery) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -332,12 +363,18 @@ fun SettingsScreen(
                                 "Unrestricted battery enabled"
                             } else {
                                 "Disable battery optimization so deleted messages are never missed"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
             }
         }
 
@@ -354,12 +391,20 @@ fun SettingsScreen(
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.DeleteSweep,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(28.dp)
-                    )
+                    Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.errorContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DeleteSweep,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -370,11 +415,17 @@ fun SettingsScreen(
                         )
                         Text(
                             text = "Permanently remove all saved messages and captured photos",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
             }
         }
 
@@ -383,7 +434,8 @@ fun SettingsScreen(
             ExpressiveCard(
                 onClick = onOpenGitHub,
                 modifier = Modifier.fillMaxWidth(),
-                useRainbowBorder = true
+                useRainbowBorder = false,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Row(
                     modifier = Modifier
@@ -426,7 +478,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = "100% Offline & Private • Material 3 Expressive Rainbow",
+                            text = "100% Offline & Private • Material 3 Expressive",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
